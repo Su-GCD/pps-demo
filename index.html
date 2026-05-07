@@ -1,0 +1,3373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPS Policy Portal — Dashboard</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --white: #ffffff;
+    --ink: #1a1a1a;
+    --ink2: #333333;
+    --muted: #666666;
+    --muted2: #999999;
+    --rule: #d0d0d0;
+    --rule2: #e8e8e8;
+    --sidebar-bg: #f5f5f5;
+    --tab-active: #1565B3;
+    --tab-inactive: #888;
+    --badge-bg: #e0e0e0;
+    --accent: #1565B3;
+    --accent-tint: #EBF4FD;
+    --green: #1E7A4F;
+    --green-tint: #E8F5ED;
+    --amber: #CC6A00;
+    --amber-tint: #FFF4D1;
+    --red: #C91F1F;
+    --red-tint: #FFE5E5;
+    --red-cell: #FCA5A5;
+    --gold: #CC6A00;
+    --gold-tint: #FFF4D1;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+    --brand-blue: #1565B3;
+    --brand-blue-light: #EBF4FD;
+    --brand-blue-dark: #0D4A8A;
+    --card: #ffffff;
+  }
+  /* Dark mode colors */
+  [data-theme="dark"] {
+    --bg: #1a1a1a;
+    --white: #2a2a2a;
+    --ink: #e5e5e5;
+    --ink2: #d0d0d0;
+    --muted: #999999;
+    --muted2: #888888;
+    --rule: #404040;
+    --rule2: #353535;
+    --sidebar-bg: #242424;
+    --tab-active: #1565B3;
+    --tab-inactive: #888;
+    --badge-bg: #404040;
+    --accent: #4A9FE8;
+    --accent-tint: #1E3A52;
+    --green: #34D399;
+    --green-tint: #1a3a2a;
+    --amber: #FBBF24;
+    --amber-tint: #3a2f1a;
+    --red: #F87171;
+    --red-tint: #3a1a1a;
+    --red-cell: #7F1D1D;
+    --gold: #FBBF24;
+    --gold-tint: #3a2f1a;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --card: #2a2a2a;
+    --brand-blue: #1565B3;
+    --brand-blue-light: #EBF4FD;
+    --brand-blue-dark: #0D4A8A;
+  }
+  
+  /* Add card variable for light mode too */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .mono { font-family: 'SF Mono','Menlo','Consolas', monospace; font-feature-settings:"tnum" 1; }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    background: var(--card);
+    border-bottom: 2px solid var(--rule);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-box {
+    width: 32px; height: 32px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 10px;
+    letter-spacing: 0.05em; color: var(--ink);
+  }
+  .brand-name { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .brand-role {
+    font-weight: 400; color: var(--muted); font-size: 14px;
+    margin-left: 2px;
+  }
+  .search-wrap { flex: 1; max-width: 560px; margin: 0 32px; position: relative; }
+  .search-bar {
+    width: 100%; background: var(--bg); border: 1.5px solid var(--rule);
+    border-radius: 6px; padding: 8px 100px 8px 36px;
+    font-size: 13px; color: var(--muted); outline: none;
+  }
+  .search-bar:focus { border-color: #ccc; background: #fff; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted2); }
+  .search-tags { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; }
+  .search-tag { background: var(--card); border: 1.5px solid var(--rule); border-radius: 4px; padding: 1px 6px; font-size: 11px; color: var(--muted); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+  /* ===== TENANT SWITCHER ===== */
+  .tenant-switcher { position: relative; }
+  .tenant-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: white; border: 1.5px solid var(--rule);
+    padding: 6px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; color: var(--ink); font-weight: 500;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .tenant-btn:hover { border-color: var(--ink2); background: var(--bg); }
+  .tenant-btn svg { color: var(--muted); flex-shrink: 0; }
+  .tenant-name {
+    max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ===== WORKSPACE BUTTON (admin entry point) ===== */
+  .workspace-switcher { position: relative; }
+  .workspace-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: white; border: 1.5px solid var(--rule);
+    padding: 5px 10px 5px 12px; border-radius: 8px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .workspace-btn:hover { border-color: var(--ink); background: var(--bg); }
+  .workspace-btn > svg:first-child { color: var(--accent); flex-shrink: 0; }
+  .workspace-btn > svg:last-child { color: var(--muted); flex-shrink: 0; }
+  .ws-info { text-align: left; line-height: 1.2; }
+  .ws-label {
+    font-size: 9.5px; color: var(--muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em; line-height: 1;
+  }
+  .ws-name {
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    margin-top: 2px; max-width: 150px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .dropdown-wide {
+    min-width: 720px; padding: 0;
+  }
+  .cm-header {
+    background: var(--accent); color: white;
+    padding: 10px 16px; font-size: 12.5px; font-weight: 600;
+    text-align: center;
+    border-radius: 8px 8px 0 0;
+  }
+  .cm-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; padding: 14px;
+    background: var(--bg);
+    border-bottom: 2px solid var(--rule);
+  }
+  .cm-stat-block {
+    background: white; border: 1.5px solid var(--rule);
+    border-radius: 6px; padding: 10px 14px;
+    margin: 0 6px;
+  }
+  .cm-stat-title {
+    font-size: 11px; font-weight: 700; color: var(--ink);
+    padding-bottom: 6px; margin-bottom: 6px;
+    border-bottom: 2px solid var(--rule);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .cm-stat-row {
+    display: flex; justify-content: space-between;
+    padding: 3px 0; font-size: 12px; color: var(--ink2);
+  }
+  .cm-stat-num {
+    font-weight: 500; color: var(--ink);
+    font-family: 'SF Mono','Menlo',monospace;
+    font-size: 11.5px;
+  }
+  .ws-admin-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px 20px; padding: 14px 16px 8px;
+  }
+  .ws-admin-col { padding: 4px 0; }
+  .ws-admin-col .dd-label { padding: 4px 0 6px; }
+  .ws-admin-link {
+    display: block; padding: 4px 6px; font-size: 12px;
+    color: var(--ink2); text-decoration: none; cursor: pointer;
+    border-radius: 4px; margin: 0 -6px;
+    transition: background 0.1s, color 0.1s;
+  }
+  .ws-admin-link:hover { background: var(--bg); color: var(--ink); }
+  .cm-questionnaire-alert {
+    color: #1a1a1a !important; font-weight: 600;
+  }
+  .cm-questionnaire-alert:hover { background: #f5f5f5 !important; color: #1a1a1a !important; }
+
+  .dd-header-meta {
+    font-size: 11px; color: var(--muted); margin-top: 4px;
+    display: inline-block; padding: 2px 8px;
+    background: var(--bg); border-radius: 3px;
+  }
+  .dd-label-sm {
+    font-size: 10px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 4px 14px 6px; line-height: 1;
+  }
+  .dd-toggle-on {
+    background: #f0f0f0 !important; color: #1a1a1a !important;
+    font-weight: 600;
+  }
+
+  /* ===== DROPDOWN MENU ===== */
+  .dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0;
+    background: white; border: 1.5px solid var(--rule);
+    border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    min-width: 280px; padding: 6px 0; z-index: 100;
+    display: none;
+  }
+  .dropdown.dropdown-right { left: auto; right: 0; }
+  .dropdown.open { display: block; }
+
+  .dd-header { padding: 10px 14px 12px; }
+  .dd-header-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .dd-header-email { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .dd-section { padding: 4px 0; }
+  .dd-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    padding: 6px 14px; line-height: 1;
+  }
+  .dd-divider { height: 1px; background: var(--rule); margin: 4px 0; }
+
+  .dd-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; cursor: pointer; text-decoration: none;
+    font-size: 13px; color: var(--ink); transition: background 0.12s;
+  }
+  .dd-item:hover { background: var(--bg); }
+  .dd-item svg { color: var(--muted); flex-shrink: 0; }
+  .dd-item.dd-current { background: var(--accent-tint); }
+  .dd-item.dd-current:hover { background: var(--accent-tint); }
+  .dd-item.dd-danger { color: var(--red); }
+  .dd-item.dd-danger svg { color: var(--red); }
+  .dd-item.dd-danger:hover { background: rgba(192,57,43,0.06); }
+
+  .dd-radio {
+    width: 14px; height: 14px; border: 2px solid var(--rule);
+    border-radius: 50%; flex-shrink: 0; position: relative;
+  }
+  .dd-radio.active { border-color: var(--accent); }
+  .dd-radio.active::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  }
+
+  .dd-content { flex: 1; min-width: 0; }
+  .dd-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .dd-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .dd-tag {
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    background: var(--accent); color: white; border-radius: 10px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .dd-toggle {
+    margin-left: auto; font-size: 11px; color: var(--muted);
+    background: var(--bg); padding: 2px 8px; border-radius: 4px;
+    font-family: 'SF Mono','Menlo',monospace;
+  }
+  .dd-action { padding: 8px 14px; }
+  .icon-btn {
+    width: 36px; height: 36px; border: none; background: none;
+    color: var(--muted); cursor: pointer; display: grid; place-items: center;
+    border-radius: 6px; position: relative; font-size: 18px;
+  }
+  .icon-btn:hover { background: var(--bg); }
+  .icon-btn .badge {
+    position: absolute; top: 4px; right: 4px; width: 16px; height: 16px;
+    background: var(--brand-blue); color: white; border-radius: 50%; font-size: 9px;
+    display: grid; place-items: center; font-weight: 600;
+  }
+  .incident-btn {
+    display: flex; align-items: center; gap: 6px; background: none;
+    border: 1.5px solid var(--ink); border-radius: 20px; padding: 6px 14px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--ink); cursor: pointer;
+  }
+  .incident-btn:hover { background: var(--bg); }
+  .incident-btn .idot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-blue); }
+  .account-menu { position: relative; }
+  .avatar-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: white; border: 1.5px solid var(--rule);
+    padding: 5px 10px 5px 5px; border-radius: 24px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .avatar-btn:hover { border-color: var(--ink2); background: var(--bg); }
+  .avatar-btn svg { color: var(--muted); flex-shrink: 0; }
+  .avatar-info { text-align: left; line-height: 1.2; }
+  .avatar-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .avatar-role { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .avatar-circle {
+    width: 30px; height: 30px; background: var(--brand-blue); color: white;
+    border-radius: 50%; display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0;
+  }
+
+  /* ===== MAIN LAYOUT ===== */
+  .main-layout { display: flex; flex: 1; overflow: hidden; }
+  .sidebar {
+    width: 240px; background: var(--sidebar-bg);
+    border-right: 1px solid var(--rule);
+    overflow-y: auto; padding: 20px 0; flex-shrink: 0;
+    display: flex; flex-direction: column;
+  }
+  .sb-section { padding: 0 16px; margin-bottom: 20px; }
+  .sb-bottom {
+    margin-top: auto; padding: 16px;
+    border-top: 2px solid var(--rule);
+  }
+  .sb-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    padding: 0 8px;
+  }
+  .sb-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 8px; font-size: 13px; color: var(--ink2);
+    text-decoration: none; cursor: pointer;
+    border-radius: 4px; transition: background 0.12s, color 0.12s;
+    position: relative;
+  }
+  .sb-link:hover { background: rgba(31,58,95,0.06); color: var(--ink); }
+  .sb-link.sb-active {
+    background: var(--brand-blue); color: white; font-weight: 500;
+  }
+  .sb-link.sb-active .sb-icon { color: white; }
+  .sb-link.sb-active .sb-bullet::before { background: rgba(255,255,255,0.7); }
+  .sb-icon {
+    color: var(--muted); flex-shrink: 0;
+    width: 14px; height: 14px;
+  }
+  .sb-link:hover .sb-icon { color: var(--ink2); }
+  .sb-badge {
+    margin-left: auto; background: var(--red); color: white;
+    font-size: 10px; font-weight: 600; padding: 1px 7px;
+    border-radius: 10px; font-family: 'SF Mono','Menlo',monospace;
+    line-height: 1.4;
+  }
+  .sb-link.sb-active .sb-badge { background: white; color: var(--red); }
+  .sb-count {
+    margin-left: auto; background: var(--badge-bg); color: var(--muted);
+    font-size: 10px; font-weight: 500; padding: 1px 7px;
+    border-radius: 3px; font-family: 'SF Mono','Menlo',monospace;
+    line-height: 1.4;
+  }
+  .sb-link.sb-active .sb-count { background: rgba(255,255,255,0.2); color: white; }
+  .sb-arrow {
+    width: 16px; height: 16px;
+    flex-shrink: 0; transition: transform 0.2s;
+    position: absolute; left: -6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sb-arrow svg {
+    width: 10px; height: 10px;
+    stroke: var(--muted);
+    stroke-width: 2.5;
+    fill: none;
+  }
+  .sb-arrow.open { transform: rotate(90deg); }
+  .sb-group { padding-left: 18px; }
+  .sb-children {
+    padding-left: 14px; display: none; margin-top: 2px;
+  }
+  .sb-children.open { display: block; }
+  .sb-children .sb-link {
+    padding: 5px 8px; font-size: 12.5px; color: var(--muted);
+  }
+  .sb-children .sb-link:hover { color: var(--ink2); }
+  .sb-dot-sm {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #ccc; flex-shrink: 0;
+  }
+  /* Unified bullet — same width as icons (14px) for consistent alignment */
+  .sb-bullet {
+    width: 14px; height: 14px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .sb-bullet::before {
+    content: ''; display: block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #c5cad1;
+  }
+  .sb-bullet-deep::before {
+    background: #d8dce2;
+    width: 6px; height: 6px;
+  }
+  .content { flex: 1; overflow-y: auto; padding: 0; }
+  .tab-content { display: none; padding: 28px 32px; min-height: 100%; }
+  .tab-content.active { display: block; }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--card); border-top: 2px solid var(--rule);
+    padding: 12px 24px; display: flex; justify-content: space-between;
+    align-items: center; font-size: 12px; color: var(--muted); flex-shrink: 0;
+  }
+  .footer a { color: var(--muted); text-decoration: none; margin-left: 24px; }
+  .footer a:hover { color: var(--ink); }
+
+  /* ===== DASHBOARD ===== */
+  .dash-role-tabs {
+    display: flex; gap: 0; margin-bottom: 20px;
+    border-bottom: 2px solid var(--rule);
+  }
+  .role-switcher-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 24px; padding: 10px 16px; margin-bottom: 24px;
+    background: var(--bg); border: 1.5px solid var(--rule);
+    border-radius: 6px;
+  }
+  .role-switcher-bar .dash-role-tabs {
+    margin-bottom: 0; border-bottom: none; gap: 4px;
+  }
+  .role-switcher-bar .dash-role-tab {
+    padding: 6px 12px; border-bottom: none; border: 1.5px solid transparent;
+    border-radius: 4px; font-size: 12px;
+  }
+  .role-switcher-bar .dash-role-tab.active {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .rsb-label {
+    font-size: 12px; color: var(--muted);
+  }
+  .rsb-label strong { color: var(--ink2); margin-right: 6px; font-weight: 600; }
+  .rsb-help { font-style: italic; }
+  .dash-role-tab {
+    background: none; border: none; padding: 8px 16px;
+    font-size: 12px; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 400;
+  }
+  .dash-role-tab:hover { color: var(--ink2); }
+  .dash-role-tab.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+  .dash-view { display: none; }
+  .dash-view.active { display: block; }
+  .role-desc { margin-bottom: 20px; }
+  .role-desc .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-desc h2 { font-size: 22px; font-weight: 600; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.01em; }
+  .role-desc p { font-size: 13px; color: var(--muted); max-width: 600px; }
+
+  /* KPI strip */
+  .kpi-strip { display: grid; gap: 1px; background: var(--rule); border: 1.5px solid var(--rule); margin-bottom: 20px; }
+  .kpi-strip.c4 { grid-template-columns: repeat(4,1fr); }
+  .kpi-strip.c5 { grid-template-columns: repeat(5,1fr); }
+  .kpi-cell { background: var(--card); padding: 14px 16px 16px; }
+  .kl { font-size: 10px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .kv { font-size: 28px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; line-height: 1; }
+  .kv .u { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .kf { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+  .dl { font-family: 'SF Mono','Menlo',monospace; font-size: 10px; padding: 1px 5px; border-radius: 2px; }
+  .dl.up { color: var(--green); background: var(--green-tint); }
+  .dl.down { color: var(--red); background: var(--red-tint); }
+
+  /* Card grid */
+  .dg { display: grid; gap: 16px; }
+  .dg.g4 { grid-template-columns: repeat(4,1fr); }
+  .dg.g3 { grid-template-columns: repeat(3,1fr); }
+  .dc {
+    background: var(--card); border: 1.5px solid var(--rule); border-radius: 6px;
+    padding: 16px; display: flex; flex-direction: column;
+    min-height: 220px; box-shadow: var(--shadow-sm); position: relative;
+  }
+  .dc.tall { min-height: 280px; }
+  .dc.is-new { border-left: 3px solid var(--gold); }
+  .dch { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule2); }
+  .dct { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .dcs { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dcn { font-family: 'SF Mono','Menlo',monospace; font-size: 10px; color: var(--muted2); }
+
+  /* Hero number */
+  .hn { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .hn .b { font-size: 36px; font-weight: 600; color: var(--ink); line-height: 1; letter-spacing: -0.02em; }
+  .hn .o { color: var(--muted); font-size: 13px; }
+  .tg { font-size: 10px; font-family: 'SF Mono','Menlo',monospace; padding: 2px 6px; border-radius: 2px; margin-left: auto; }
+  .tg-g { background: var(--green-tint); color: var(--green); }
+  .tg-a { background: var(--amber-tint); color: var(--amber); }
+  .tg-r { background: var(--red-tint); color: var(--red); }
+  .tg-n { background: var(--badge-bg); color: var(--muted); }
+
+  /* Ring */
+  .rr { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .ri .rv { font-size: 26px; font-weight: 600; color: var(--ink); line-height: 1; }
+  .ri .rv .sm { font-size: 16px; color: var(--muted); font-weight: 400; }
+  .ri .rl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Stack bar */
+  .sb { height: 5px; width: 100%; background: var(--rule2); border-radius: 1px; overflow: hidden; display: flex; margin-bottom: 10px; }
+  .sb > span { display: block; height: 100%; }
+  .sg { background: var(--green); } .sa { background: var(--amber); } .sr { background: var(--red); }
+  .sl { display: flex; gap: 12px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .sd { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; transform: translateY(-1px); }
+
+  /* Item list */
+  .il { list-style: none; border-top: 1px solid var(--rule2); }
+  .ir { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--rule2); font-size: 12px; cursor: pointer; transition: background 0.15s; }
+  .ir:hover { background: var(--bg); padding-left: 8px; padding-right: 8px; margin-left: -8px; margin-right: -8px; border-radius: 4px; }
+  .ir:last-child { border-bottom: none; }
+  .in { color: var(--ink2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .im { color: var(--muted); font-size: 11px; font-family: 'SF Mono','Menlo',monospace; }
+  .pl { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-family: 'SF Mono','Menlo',monospace; padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
+  .pl::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .pl.ok { background: var(--green-tint); color: var(--green); }
+  .pl.pe { background: var(--amber-tint); color: var(--amber); }
+  .pl.ov { background: var(--red-tint); color: var(--red); }
+  .pl.ne { background: var(--badge-bg); color: var(--muted); }
+  .pl.nd::before { display: none; }
+
+  .dcf { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+  .dcl { font-size: 11px; color: var(--accent); text-decoration: none; }
+  .dcl:hover { text-decoration: underline; }
+  .gh { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 10px 0 4px; padding-top: 6px; border-top: 1px dashed var(--rule); }
+  .gh:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+
+  /* Barchart */
+  .bc { display: flex; align-items: flex-end; gap: 3px; height: 36px; margin: 6px 0; }
+  .bc .bb { flex: 1; background: var(--accent-tint); border-radius: 1px 1px 0 0; min-height: 2px; }
+  .bc .bb.now { background: var(--brand-blue); }
+  .spk { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted2); font-family: 'SF Mono','Menlo',monospace; margin-bottom: 6px; }
+
+  /* ISO rows */
+  .isor { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--rule2); font-size: 12px; }
+  .isor:last-child { border-bottom: none; }
+  .ison { flex: 0 0 100px; color: var(--ink2); font-weight: 500; }
+  .isob { flex: 1; height: 4px; background: var(--rule2); border-radius: 1px; overflow: hidden; }
+  .isob > span { display: block; height: 100%; }
+  .isob .bg { background: var(--green); }
+  .isob .bw { background: var(--amber); }
+  .isop { flex: 0 0 32px; text-align: right; font-family: 'SF Mono','Menlo',monospace; font-size: 11px; color: var(--ink2); }
+
+  /* Client block */
+  .ccur { background: var(--accent-tint); border: 1.5px solid var(--rule); border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; }
+  .ccur .cn { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .ccur .cm { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'SF Mono','Menlo',monospace; }
+  .cdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .cdot.on { background: var(--green); } .cdot.wn { background: var(--amber); }
+
+  /* ===== POLICY TABLES ===== */
+  .pts { margin-bottom: 32px; }
+  .pth { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .pth h3 { font-size: 16px; font-weight: 500; color: var(--ink); }
+  .bbtn { background: var(--card); border: 1.5px solid var(--rule); border-radius: 4px; padding: 4px 12px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .bbtn:hover { background: var(--bg); }
+  .ptbl { width: 100%; border-collapse: collapse; background: var(--card); border: 1.5px solid var(--rule); font-size: 13px; }
+  .ptbl th { text-align: left; font-weight: 600; font-size: 12px; color: var(--ink2); padding: 10px 14px; border-bottom: 2px solid var(--rule); background: var(--sidebar-bg); }
+  .ptbl td { padding: 8px 14px; border-bottom: 1px solid var(--rule2); color: var(--ink2); }
+  .ptbl tr:last-child td { border-bottom: none; }
+  .ptbl .cid { width: 70px; color: var(--muted); }
+  .ptbl .cst { width: 140px; }
+  .sc { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 3px; font-size: 11px; font-weight: 500; }
+  .sc.na { background: #E8A09A; color: #5a1a1a; }
+  .sc.ac { background: var(--green-tint); color: var(--green); }
+
+  /* ===== ADMIN FEATURES PAGE ===== */
+  .cp h3 { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 16px; }
+
+  /* ===== WHAT YOU NEED TO KNOW PAGE ===== */
+  .wyntk-page { max-width: 900px; margin: 0 auto; }
+  .wyntk-progress-bar {
+    height: 4px; background: var(--rule2); border-radius: 2px;
+    overflow: hidden; margin-bottom: 24px;
+  }
+  .wpb-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+  .wyntk-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 24px; gap: 32px;
+  }
+  .wyntk-title { font-size: 26px; font-weight: 600; color: var(--ink); margin: 0 0 6px 0; }
+  .wyntk-sub { font-size: 13px; color: var(--muted); margin: 0; }
+  .wyntk-status { text-align: right; }
+  .wyntk-pct {
+    font-size: 32px; font-weight: 600; color: var(--accent); line-height: 1;
+  }
+  .wyntk-pct span { font-size: 16px; color: var(--muted); }
+  .wyntk-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* Table of contents */
+  .wyntk-toc {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 6px; padding: 20px; margin-bottom: 32px;
+  }
+  .toc-title {
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .toc-grid { display: grid; gap: 12px; }
+  .toc-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; background: var(--bg); border: 1.5px solid var(--rule);
+    border-radius: 4px; text-decoration: none; transition: all 0.15s;
+  }
+  .toc-item:hover { border-color: var(--accent); background: var(--accent-tint); }
+  .toc-item.completed { background: var(--green-tint); border-color: var(--green); }
+  .toc-check {
+    font-size: 18px; font-weight: 600; width: 28px; height: 28px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--rule);
+    flex-shrink: 0;
+  }
+  .toc-item.completed .toc-check {
+    background: var(--green); color: white; border-color: var(--green);
+  }
+  .toc-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .toc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Content sections */
+  .wyntk-content { }
+  .wyntk-section {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 6px; padding: 24px; margin-bottom: 24px;
+  }
+  .wyntk-section-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid var(--rule);
+  }
+  .wyntk-section-head h3 {
+    font-size: 20px; font-weight: 600; color: var(--ink); margin: 0;
+  }
+  .wyntk-text {
+    font-size: 14px; line-height: 1.7; color: var(--ink2);
+  }
+  .wyntk-text p { margin: 0 0 16px 0; }
+  .wyntk-text ul, .wyntk-text ol {
+    margin: 0 0 16px 0; padding-left: 24px;
+  }
+  .wyntk-text li { margin-bottom: 8px; }
+  .wyntk-callout {
+    background: var(--accent-tint); border-left: 3px solid var(--accent);
+    padding: 16px; margin: 20px 0; border-radius: 4px;
+  }
+  .wyntk-section-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule2);
+  }
+  .wyntk-read-time { font-size: 12px; color: var(--muted); }
+  .wyntk-mark-btn {
+    background: var(--accent); color: white; border: none;
+    padding: 8px 20px; border-radius: 4px; font-size: 13px;
+    font-weight: 500; cursor: pointer; transition: background 0.15s;
+  }
+  .wyntk-mark-btn:hover { background: #16304f; }
+  .wyntk-mark-btn.completed-btn {
+    background: var(--green); cursor: default;
+  }
+  .wyntk-mark-btn:disabled {
+    opacity: 0.7; cursor: not-allowed;
+  }
+
+  /* Completion box */
+  .wyntk-complete-box {
+    background: var(--amber-tint); border: 2px solid var(--amber);
+    border-radius: 6px; padding: 20px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .wyntk-complete-all {
+    background: var(--green); color: white; border: none;
+    padding: 10px 24px; border-radius: 4px; font-size: 14px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .wyntk-complete-all:disabled {
+    background: #ccc; cursor: not-allowed;
+  }
+
+  /* Tracking note */
+  .wyntk-note {
+    background: var(--bg); border: 1px dashed var(--rule);
+    border-radius: 6px; padding: 16px; font-size: 13px;
+    color: var(--muted);
+  }
+  .wyntk-note strong { color: var(--ink2); display: block; margin-bottom: 8px; }
+  .wyntk-note ul { margin: 0; padding-left: 20px; }
+  .wyntk-note li { margin-bottom: 6px; }
+
+  /* ===== ADMIN FEATURES PAGE (monotone wireframe) ===== */
+  .cm-page {
+    max-width: 1100px; margin: 0 auto;
+  }
+  .cm-page-head {
+    padding-bottom: 20px; margin-bottom: 24px;
+    border-bottom: 2px solid var(--rule);
+  }
+  .cm-eyebrow {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .cm-title {
+    font-size: 28px; font-weight: 600; color: var(--ink);
+    margin: 0 0 6px; letter-spacing: -0.015em;
+  }
+  .cm-page-meta {
+    font-size: 13px; color: var(--muted);
+  }
+
+  /* Alert banner */
+  .cm-alert {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-left: 3px solid var(--ink);
+    border-radius: 6px; padding: 14px 18px;
+    margin-bottom: 24px;
+  }
+  .cm-alert-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--brand-blue); flex-shrink: 0;
+    animation: cm-pulse 2s infinite;
+  }
+  @keyframes cm-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .cm-alert-body { flex: 1; }
+  .cm-alert-title {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+  .cm-alert-text {
+    font-size: 14px; color: var(--ink); font-weight: 500;
+  }
+  .cm-alert-link {
+    font-size: 13px; color: var(--ink); font-weight: 500;
+    text-decoration: none; padding: 6px 14px;
+    border: 1.5px solid var(--rule); border-radius: 4px;
+    transition: all 0.12s; cursor: pointer;
+  }
+  .cm-alert-link:hover {
+    background: var(--brand-blue); color: white; border-color: var(--ink);
+  }
+
+  /* Stats row */
+  .cm-stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 32px;
+  }
+  .cm-stat-card {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 6px; padding: 18px 20px;
+  }
+  .cm-stat-num {
+    font-size: 32px; font-weight: 600; color: var(--ink);
+    line-height: 1; margin-bottom: 8px; letter-spacing: -0.02em;
+  }
+  .cm-stat-lbl {
+    font-size: 12px; font-weight: 500; color: var(--ink2);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .cm-stat-sub {
+    font-size: 11.5px; color: var(--muted);
+  }
+
+  /* Grid of admin sections */
+  .cm-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .cm-block {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 6px; overflow: hidden;
+  }
+  .cm-block-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px;
+    border-bottom: 2px solid var(--rule);
+    background: var(--bg);
+  }
+  .cm-block-title {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    margin: 0; letter-spacing: -0.005em;
+  }
+  .cm-block-count {
+    font-size: 11px; color: var(--muted); font-weight: 500;
+    background: white; padding: 2px 8px; border-radius: 10px;
+    border: 1.5px solid var(--rule);
+    font-family: 'SF Mono','Menlo',monospace;
+  }
+  .cm-list {
+    list-style: none; padding: 6px 0; margin: 0;
+  }
+  .cm-list li { }
+  .cm-list a {
+    display: block; padding: 8px 18px; font-size: 13px;
+    color: var(--ink2); text-decoration: none; cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.1s;
+  }
+  .cm-list a:hover {
+    background: var(--bg); color: var(--ink);
+    border-left-color: var(--ink);
+  }
+  /* ===== MY TASKS PAGE ===== */
+  .mt-page { max-width: 1100px; margin: 0 auto; }
+  .mt-head { margin-bottom: 24px; }
+  .mt-title {
+    font-size: 26px; font-weight: 600; color: var(--ink);
+    margin: 4px 0 6px; letter-spacing: -0.01em;
+  }
+  .mt-sub { font-size: 14px; color: var(--muted); margin: 0; }
+
+  .mt-progress {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 8px; margin-bottom: 20px; overflow: hidden;
+  }
+  .mt-prog-stat { padding: 18px 20px; border-right: 1px solid var(--rule); }
+  .mt-prog-stat:last-child { border-right: none; }
+  .mt-prog-num {
+    font-size: 28px; font-weight: 600; color: var(--ink);
+    line-height: 1; font-family: 'IBM Plex Sans','SF Pro Display',sans-serif;
+  }
+  .mt-prog-lbl {
+    font-size: 11px; color: var(--muted); margin-top: 6px;
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500;
+  }
+
+  .mt-filters {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .mt-chip {
+    background: var(--card); border: 1.5px solid var(--rule);
+    padding: 6px 12px; border-radius: 16px;
+    font-size: 12.5px; color: var(--ink2); cursor: pointer;
+    transition: all 0.12s; font-weight: 500;
+  }
+  .mt-chip:hover { border-color: var(--ink2); }
+  .mt-chip-active {
+    background: var(--brand-blue); border-color: var(--ink); color: white;
+  }
+  .mt-chip-n {
+    background: rgba(255,255,255,0.18); padding: 1px 7px;
+    border-radius: 8px; font-size: 11px; margin-left: 4px;
+    font-family: 'SF Mono','Menlo',monospace;
+  }
+  .mt-chip:not(.mt-chip-active) .mt-chip-n {
+    background: var(--bg); color: var(--muted);
+  }
+  .mt-sort {
+    margin-left: auto; font-size: 12px; color: var(--muted);
+    cursor: pointer;
+  }
+  .mt-sort strong { color: var(--ink2); font-weight: 500; }
+
+  .mt-group { margin-bottom: 24px; }
+  .mt-group-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px; padding: 0 4px;
+  }
+  .mt-group-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .mt-group-name {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .mt-group-count {
+    font-size: 11px; color: var(--muted);
+    font-family: 'SF Mono','Menlo',monospace;
+  }
+
+  .mt-task {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 6px; padding: 14px 16px; margin-bottom: 6px;
+    transition: border-color 0.12s, transform 0.08s;
+  }
+  .mt-task:hover {
+    border-color: var(--ink2); transform: translateX(2px);
+  }
+  .mt-task.overdue { border-left: 3px solid #C0392B; }
+  .mt-task-icon {
+    width: 32px; height: 32px; background: var(--bg);
+    border-radius: 6px; display: grid; place-items: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .mt-task-body { flex: 1; min-width: 0; }
+  .mt-task-title {
+    font-size: 14px; font-weight: 500; color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .mt-task-meta { font-size: 12px; color: var(--muted); }
+  .mt-task-due { flex-shrink: 0; }
+  .mt-task-btn {
+    background: var(--brand-blue); color: white; border: none;
+    padding: 6px 14px; border-radius: 4px; font-size: 12px;
+    font-weight: 500; cursor: pointer; flex-shrink: 0;
+    transition: background 0.12s;
+  }
+  .mt-task-btn:hover { background: #000; }
+  .mt-task-btn-secondary {
+    background: var(--bg); color: var(--ink2);
+    border: 1.5px solid var(--rule);
+  }
+  .mt-task-btn-secondary:hover { background: var(--card); }
+  .mt-task-collapsed { background: transparent; border-style: dashed; }
+
+  /* ===== QUESTIONNAIRES PAGE ===== */
+  .qn-view { display: none; max-width: 1100px; margin: 0 auto; }
+  .qn-view-active { display: block; }
+  .qn-section-label {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 24px 0 10px; padding: 0 4px;
+  }
+  .qn-card {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 8px; padding: 16px 18px; margin-bottom: 10px;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .qn-card:hover {
+    border-color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transform: translateY(-1px);
+  }
+  .qn-card-pending { border-left: 3px solid #B45309; }
+  .qn-card-done {
+    border-left: 3px solid #1E7A4F;
+  }
+  .qn-card-done:hover {
+    border-color: var(--ink); transform: translateY(-1px);
+  }
+  .qn-card-head {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .qn-card-icon {
+    width: 38px; height: 38px; background: #f5f5f5; color: #B45309;
+    border-radius: 8px; display: grid; place-items: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .qn-card-info { flex: 1; min-width: 0; }
+  .qn-card-title {
+    font-size: 15px; font-weight: 600; color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .qn-card-meta { font-size: 12.5px; color: var(--muted); }
+  .qn-card-progress {
+    margin-top: 14px; padding-top: 14px;
+    border-top: 2px solid var(--rule);
+  }
+  .qn-progress-bar {
+    height: 4px; background: var(--bg); border-radius: 2px;
+    overflow: hidden; margin-bottom: 6px;
+  }
+  .qn-progress-bar > span {
+    display: block; height: 100%; background: var(--accent);
+    transition: width 0.3s;
+  }
+  .qn-progress-meta { font-size: 11.5px; color: var(--muted); }
+  .qn-card-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; font-size: 12.5px; color: var(--muted);
+  }
+  .qn-card-cta { color: var(--accent); font-weight: 500; }
+
+  /* Breadcrumb */
+  .qn-breadcrumb {
+    font-size: 12.5px; color: var(--muted); margin-bottom: 16px;
+  }
+  .qn-breadcrumb a {
+    color: var(--accent); cursor: pointer; text-decoration: none;
+  }
+  .qn-breadcrumb a:hover { text-decoration: underline; }
+  .qn-breadcrumb span { color: var(--ink2); }
+
+  /* Top bar with Exit (always visible inside questionnaire) */
+  .qn-top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; padding: 10px 14px;
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 8px;
+  }
+  .qn-breadcrumb-link {
+    font-size: 13px; color: var(--accent); cursor: pointer;
+    text-decoration: none; font-weight: 500;
+  }
+  .qn-breadcrumb-link:hover { text-decoration: underline; }
+  .qn-top-actions {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .qn-saved-status {
+    font-size: 12px; color: #1E7A4F; font-weight: 500;
+  }
+  .qn-exit-btn {
+    background: white; border: 1.5px solid var(--rule);
+    padding: 6px 16px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; color: var(--ink2);
+    cursor: pointer; transition: all 0.12s;
+  }
+  .qn-exit-btn:hover {
+    background: var(--bg); border-color: var(--ink2); color: var(--ink);
+  }
+
+  /* Detail card (step 2) */
+  .qn-detail-card {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 10px; padding: 28px 32px;
+  }
+  .qn-detail-head {
+    display: flex; justify-content: space-between; gap: 32px;
+    align-items: flex-start; margin-bottom: 28px;
+    padding-bottom: 24px; border-bottom: 2px solid var(--rule);
+  }
+  .qn-detail-stats {
+    display: flex; gap: 24px; flex-shrink: 0;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .qn-detail-stats strong {
+    font-size: 22px; font-weight: 600; color: var(--ink);
+    display: block; line-height: 1; margin-bottom: 2px;
+  }
+  .qn-form {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px 24px; margin-bottom: 24px;
+  }
+  .qn-field { display: flex; flex-direction: column; gap: 6px; }
+  .qn-field-full { grid-column: span 2; }
+  .qn-field label {
+    font-size: 12.5px; font-weight: 500; color: var(--ink2);
+  }
+  .qn-field-opt { color: var(--muted); font-weight: 400; }
+  .qn-field input, .qn-field textarea {
+    border: 1.5px solid var(--rule); border-radius: 6px;
+    padding: 9px 12px; font-size: 13.5px; font-family: inherit;
+    color: var(--ink); background: white;
+    transition: border-color 0.12s;
+  }
+  .qn-field input:focus, .qn-field textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .qn-field textarea { min-height: 80px; resize: vertical; }
+  .qn-detail-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 20px; border-top: 2px solid var(--rule);
+  }
+  .qn-btn-primary {
+    background: var(--brand-blue); color: white; border: none;
+    padding: 9px 20px; border-radius: 6px; font-size: 13px;
+    font-weight: 500; cursor: pointer; transition: background 0.12s;
+  }
+  .qn-btn-primary:hover { background: #000; }
+  .qn-btn-disabled { background: #d1d5db; cursor: not-allowed; }
+  .qn-btn-disabled:hover { background: #d1d5db; }
+  .qn-btn-secondary {
+    background: white; border: 1.5px solid var(--rule);
+    color: var(--ink2); padding: 9px 16px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .qn-btn-secondary:hover { border-color: var(--ink2); }
+
+  /* Respond layout (step 3) */
+  .qn-respond-layout {
+    display: grid; grid-template-columns: 280px 1fr;
+    gap: 24px; align-items: flex-start;
+  }
+  .qn-nav {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 8px; padding: 0; position: sticky; top: 28px;
+    max-height: calc(100vh - 80px); overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .qn-nav-head {
+    padding: 16px; border-bottom: 2px solid var(--rule);
+  }
+  .qn-nav-title {
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .qn-nav-progress { }
+  .qn-nav-pct {
+    font-size: 22px; font-weight: 600; color: var(--ink);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .qn-nav-pct span { font-size: 13px; color: var(--muted); font-weight: 400; }
+
+  .qn-nav-section { padding: 8px 0; border-bottom: 2px solid var(--rule); }
+  .qn-nav-section:last-of-type { border-bottom: none; }
+  .qn-nav-section-head {
+    display: flex; justify-content: space-between;
+    padding: 6px 16px; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  }
+  .qn-nav-section-count {
+    font-family: 'SF Mono','Menlo',monospace;
+    background: var(--bg); padding: 1px 6px; border-radius: 3px;
+    text-transform: none; letter-spacing: 0;
+  }
+  .qn-nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px; font-size: 12.5px; color: var(--ink2);
+    cursor: pointer; transition: background 0.1s;
+  }
+  .qn-nav-item:hover { background: var(--bg); }
+  .qn-nav-num {
+    width: 22px; height: 22px; border: 1.5px solid var(--rule);
+    border-radius: 50%; display: grid; place-items: center;
+    font-size: 10.5px; font-weight: 500; flex-shrink: 0;
+    color: var(--muted); font-family: 'SF Mono','Menlo',monospace;
+  }
+  .qn-nav-text { flex: 1; min-width: 0; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .qn-nav-status {
+    flex-shrink: 0; font-size: 10px; color: var(--muted);
+  }
+  .qn-nav-done .qn-nav-num {
+    background: #1E7A4F; color: white; border-color: #1E7A4F;
+  }
+  .qn-nav-done .qn-nav-status { color: #1E7A4F; }
+  .qn-nav-done .qn-nav-text { color: var(--muted); text-decoration: line-through; }
+  .qn-nav-current {
+    background: var(--accent-tint); color: var(--ink); font-weight: 500;
+  }
+  .qn-nav-current .qn-nav-num {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .qn-nav-current .qn-nav-status { color: var(--accent); }
+  .qn-edit-tag {
+    background: #f5f5f5; color: #666666; font-size: 9px;
+    padding: 1px 5px; border-radius: 3px; margin-left: 4px;
+    font-weight: 600; text-transform: uppercase;
+  }
+  .qn-nav-more {
+    background: none; border: none; color: var(--accent);
+    font-size: 12px; padding: 6px 16px; cursor: pointer;
+    text-align: left; width: 100%;
+  }
+  .qn-nav-more:hover { background: var(--bg); }
+  .qn-nav-foot {
+    margin-top: auto; padding: 12px 14px;
+    border-top: 2px solid var(--rule); display: flex; gap: 6px;
+  }
+  .qn-nav-foot .qn-btn-primary, .qn-nav-foot .qn-btn-secondary {
+    flex: 1; padding: 7px 10px; font-size: 11.5px;
+  }
+
+  /* Question card (right pane) */
+  .qn-respond-main { flex: 1; }
+  .qn-q-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .qn-q-num {
+    font-size: 12px; color: var(--muted); font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .qn-q-actions { display: flex; align-items: center; gap: 6px; }
+  .qn-q-action {
+    width: 30px; height: 30px; background: var(--card);
+    border: 1.5px solid var(--rule); border-radius: 6px;
+    cursor: pointer; font-size: 13px; color: var(--ink2);
+  }
+  .qn-q-action:hover { background: var(--bg); border-color: var(--ink2); }
+  .qn-q-shortcut { font-size: 11px; color: var(--muted); margin-left: 4px; }
+
+  .qn-q-card {
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 8px; padding: 28px 32px; margin-bottom: 16px;
+  }
+  .qn-q-tag {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    padding: 3px 9px; border-radius: 10px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .qn-q-tag-new { background: #f0f0f0; color: #1a1a1a; }
+  .qn-q-tag-edit { background: #f5f5f5; color: #666666; }
+  .qn-q-title {
+    font-size: 22px; font-weight: 600; color: var(--ink);
+    margin: 0 0 24px; letter-spacing: -0.01em;
+  }
+  .qn-q-block { margin-bottom: 18px; }
+  .qn-q-label {
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .qn-q-text {
+    font-size: 14.5px; color: var(--ink); line-height: 1.55;
+    margin: 0;
+  }
+  .qn-q-text-muted { color: var(--ink2); font-style: italic; }
+  .qn-q-divider {
+    height: 1px; background: var(--rule); margin: 24px 0;
+  }
+  .qn-q-options {
+    display: grid; gap: 8px; margin-bottom: 18px;
+  }
+  .qn-q-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border: 1.5px solid var(--rule);
+    border-radius: 6px; cursor: pointer; transition: all 0.12s;
+    background: white;
+  }
+  .qn-q-option:hover { border-color: var(--ink2); }
+  .qn-q-option-active {
+    border-color: var(--accent); background: var(--accent-tint);
+  }
+  .qn-q-option input { flex-shrink: 0; }
+  .qn-q-option-content { flex: 1; }
+  .qn-q-option-title { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .qn-q-option-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .qn-q-customise {
+    background: var(--bg); border-radius: 6px; padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .qn-q-customise-label {
+    font-size: 12px; font-weight: 500; color: var(--ink2);
+    display: block; margin-bottom: 8px;
+  }
+  .qn-q-customise-text {
+    width: 100%; min-height: 100px; padding: 10px 12px;
+    border: 1.5px solid var(--rule); border-radius: 5px;
+    font-size: 13.5px; line-height: 1.5; resize: vertical;
+    font-family: inherit; background: white; color: var(--ink);
+  }
+  .qn-q-customise-text:focus { outline: none; border-color: var(--accent); }
+  .qn-q-customise-meta {
+    display: flex; justify-content: space-between;
+    margin-top: 8px; font-size: 11.5px; color: var(--muted);
+  }
+  .qn-q-saved { color: #1E7A4F; font-weight: 500; }
+  .qn-q-comments { display: flex; flex-direction: column; gap: 6px; }
+  .qn-q-comments label {
+    font-size: 11.5px; font-weight: 500; color: var(--ink2);
+  }
+  .qn-q-comments input {
+    border: 1.5px solid var(--rule); border-radius: 6px;
+    padding: 9px 12px; font-size: 13px; background: white;
+  }
+  .qn-q-comments input:focus { outline: none; border-color: var(--accent); }
+
+  .qn-q-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border: 1.5px solid var(--rule);
+    border-radius: 8px; padding: 12px 16px;
+  }
+  .qn-q-jump { font-size: 12.5px; color: var(--muted); }
+  .qn-q-jump-select {
+    border: 1.5px solid var(--rule); border-radius: 5px;
+    padding: 5px 8px; font-size: 12.5px; background: white;
+    margin-left: 6px; font-family: inherit; color: var(--ink);
+  }
+
+  /* ===== AWARENESS VIDEOS (Netflix grid) ===== */
+  .av-page { max-width: 1300px; margin: 0 auto; }
+  .av-row { margin-bottom: 36px; }
+  .av-row-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .av-row-title {
+    font-size: 17px; font-weight: 600; color: var(--ink);
+    margin: 0; letter-spacing: -0.01em;
+  }
+  .av-row-meta { font-size: 12.5px; color: var(--muted); }
+  .av-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .av-card {
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .av-card:hover { transform: scale(1.03); }
+  .av-card:hover .av-thumb { box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+  .av-thumb {
+    aspect-ratio: 16/10; border-radius: 8px;
+    position: relative; overflow: hidden;
+    display: grid; place-items: center;
+    transition: box-shadow 0.2s;
+  }
+  .av-play {
+    width: 48px; height: 48px; background: rgba(255,255,255,0.95);
+    border-radius: 50%; display: grid; place-items: center;
+    font-size: 16px; color: var(--ink);
+    transition: transform 0.15s;
+  }
+  .av-card:hover .av-play { transform: scale(1.15); }
+  .av-duration {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.7); color: white;
+    font-size: 11px; padding: 2px 7px; border-radius: 3px;
+    font-family: 'SF Mono','Menlo',monospace; font-weight: 500;
+  }
+  .av-progress {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px; background: rgba(0,0,0,0.4);
+  }
+  .av-progress > span {
+    display: block; height: 100%; background: #ef4444;
+  }
+  .av-watched-tag {
+    position: absolute; top: 8px; right: 8px;
+    background: #1E7A4F; color: white;
+    font-size: 10px; padding: 2px 7px; border-radius: 3px;
+    font-weight: 600;
+  }
+  .av-new-tag {
+    position: absolute; top: 8px; left: 8px;
+    background: #C91F1F; color: white;
+    font-size: 10px; padding: 2px 7px; border-radius: 3px;
+    font-weight: 700; letter-spacing: 0.04em;
+  }
+  .av-info { padding: 10px 4px 4px; }
+  .av-title {
+    font-size: 13.5px; font-weight: 500; color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .av-meta { font-size: 11.5px; color: var(--muted); }
+  .av-card-done .av-info { opacity: 0.65; }
+  .av-card-progress .av-thumb { border: 2px solid var(--accent); }
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="brand">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgEASABIAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB
+AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEB
+AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAATAH8DAREA
+AhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQA
+AAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3
+ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWm
+p6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEA
+AwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSEx
+BhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElK
+U1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3
+uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6m/4K
+M/8ABWD9t745/tEeKf2fv2QfDfxv8H/CnQPGs/w68KX3wr8HeM7Dx58Y9fsNTbRZPEMPinSdMj8Q
+W2g63qsc8fhfRNAu9Mgv9CltLzX0vrm7+zaf/W/hxwXwFw9kuHzvipZPmmcV8KsZiIZtWwtfL8po
+zh7SNBYOtOWGnXpU3F4iviKdWcK6lHDunGHNU/mXxLxXiPxRmNfKeG8Zm2RZHRq/V6c8neIweY5n
+UhLllXqZhQUMXSoVJ3jRw2GrUYTotSxKqyko0+n/AGKfEP8AwU8/Zp+Jviz4i/tY+Kf2kvhp8MfA
+Hh/Sb+PwT8UNa1DxZ4c+NPjfxfJd6f4R8CaXeeKLvxR4csrWGz03xD4q8ca14clTxbpOheFX0Oxu
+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" alt="Protocol Policy Systems" style="width: 160px; height: auto;">
+  </div>
+  <div class="search-wrap">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="search-bar" placeholder="Search policies, procedures, standards...">
+    <div class="search-tags"><span class="search-tag">ALL ▾</span><span class="search-tag">⌘K</span></div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" title="Notifications">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="badge">3</span>
+    </button>
+    <button class="incident-btn"><span class="idot"></span> INCIDENT</button>
+
+    <!-- PERSONAL ACCOUNT MENU (only personal stuff, no admin) -->
+    <div class="account-menu">
+      <button class="avatar-btn" onclick="toggleDropdown('account-dropdown')">
+        <div class="avatar-circle">SW</div>
+        <div class="avatar-info">
+          <div class="avatar-name">Sarah Wong</div>
+          <div class="avatar-role" id="user-role-label">Standard User</div>
+        </div>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="dropdown dropdown-right" id="account-dropdown">
+        <div class="dd-header">
+          <div class="dd-header-name">Sarah Wong</div>
+          <div class="dd-header-email">sarah.wong@council.gov.uk</div>
+          <div class="dd-header-meta">Standard User · PPSNext UK Policy Demo</div>
+        </div>
+        <div class="dd-divider"></div>
+
+        <!-- Personal account: profile + auth only -->
+        <div class="dd-section">
+          <div class="dd-label-sm">Personal</div>
+          <a class="dd-item dd-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>My Profile</span>
+          </a>
+          <a class="dd-item dd-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <span>Change password</span>
+          </a>
+          <a class="dd-item dd-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Two-factor authentication</span>
+            <span class="dd-toggle dd-toggle-on">On</span>
+          </a>
+          <a class="dd-item dd-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span>API tokens</span>
+          </a>
+          <a class="dd-item dd-action" id="theme-toggle-btn" onclick="toggleTheme()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            <span>Light / Dark mode</span>
+            <span class="dd-toggle" id="theme-toggle-label">Light</span>
+          </a>
+        </div>
+
+        <div class="dd-divider"></div>
+
+        <!-- Admin -->
+        <div class="dd-section">
+          <div class="dd-label-sm">Admin</div>
+          <a class="dd-item dd-action" onclick="document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab-clientmenu').classList.add('active');document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active','sb-active'));var cmLink=document.querySelector('.sb-link[data-tab=\'clientmenu\']');if(cmLink) cmLink.classList.add('active');document.querySelector('.content').scrollTop=0;toggleDropdown('account-dropdown');">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            <span>Client Menu</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--muted)">→</span>
+          </a>
+        </div>
+
+        <div class="dd-divider"></div>
+
+        <!-- Help & exit -->
+        <div class="dd-section">
+          <a class="dd-item dd-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+            <span>Help &amp; support</span>
+          </a>
+          <a class="dd-item dd-action dd-danger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            <span>Sign out</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- SIDEBAR — UX-optimized: real items from current site, grouped by user intent -->
+  <aside class="sidebar">
+
+    <!-- HOME -->
+    <div class="sb-section">
+      <a class="sb-link sb-active" data-tab="dashboard">
+        <svg class="sb-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg>
+        Home
+      </a>
+    </div>
+
+    <!-- POLICIES (role-filtered) -->
+    <div class="sb-section" id="sb-policies-section">
+      <div class="sb-label">Policies</div>
+      <a class="sb-link" data-tab="user" data-policy-type="user">
+        <span class="sb-bullet"></span>
+        User Content
+      </a>
+      <a class="sb-link" data-tab="manager" data-policy-type="manager">
+        <span class="sb-bullet"></span>
+        Manager Content
+      </a>
+      <a class="sb-link" data-tab="technical" data-policy-type="technical">
+        <span class="sb-bullet"></span>
+        Technical Content
+      </a>
+    </div>
+
+    <!-- FOR YOU -->
+    <div class="sb-section">
+      <div class="sb-label">For You</div>
+      <a class="sb-link" data-tab="mytasks">
+        <span class="sb-bullet"></span>
+        My Tasks <span class="sb-badge">21</span>
+      </a>
+      <a class="sb-link" data-tab="questionnaires">
+        <span class="sb-bullet"></span>
+        Questionnaires <span class="sb-badge">2</span>
+      </a>
+    </div>
+
+    <!-- GETTING STARTED -->
+    <div class="sb-section">
+      <div class="sb-label">Getting Started</div>
+      <a class="sb-link" data-tab="wyntk">
+        <span class="sb-bullet"></span>
+        What you need to know
+      </a>
+      <a class="sb-link">
+        <span class="sb-bullet"></span>
+        Topic Index
+      </a>
+      <a class="sb-link">
+        <span class="sb-bullet"></span>
+        Video Tutorial
+      </a>
+    </div>
+
+    <!-- SECURITY AWARENESS -->
+    <div class="sb-section">
+      <div class="sb-label">Security Awareness</div>
+      <a class="sb-link" data-tab="awareness-videos">
+        <span class="sb-bullet"></span>
+        Security Awareness Videos
+      </a>
+      <a class="sb-link">
+        <span class="sb-bullet"></span>
+        Top Security Tips for Users
+      </a>
+    </div>
+
+    <!-- POLICIES & COMPLIANCE -->
+    <div class="sb-section">
+      <div class="sb-label">Policies &amp; Compliance</div>
+      <a class="sb-link sb-group" onclick="toggleSb(this)">
+        <span class="sb-arrow"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+        <span class="sb-bullet"></span>
+        Operations
+      </a>
+      <div class="sb-children">
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>Guidelines, Forms &amp; Other Documents</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>Procedures and Processes</a>
+      </div>
+      <a class="sb-link sb-group" onclick="toggleSb(this)">
+        <span class="sb-arrow"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+        <span class="sb-bullet"></span>
+        Regulatory Compliance
+      </a>
+      <div class="sb-children">
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>Cyber Essentials Plus</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>ISO 22313</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>ISO 27002:2022</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>ISO 27017</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>PCI DSS</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>PSN Compliance</a>
+      </div>
+      <a class="sb-link">
+        <span class="sb-bullet"></span>
+        Cyber Assessment Framework
+      </a>
+      <a class="sb-link">
+        <span class="sb-bullet"></span>
+        ISO 27001:2022 Alignment
+      </a>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="sb-section">
+      <div class="sb-label">Resources</div>
+      <a class="sb-link sb-group" onclick="toggleSb(this)">
+        <span class="sb-arrow"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
+        <span class="sb-bullet"></span>
+        Site Resources
+      </a>
+      <div class="sb-children">
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>UK Statutes and Legislation</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>Information Commissioner's Office</a>
+        <a class="sb-link"><span class="sb-bullet sb-bullet-deep"></span>CE+ Scope</a>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ===== DASHBOARD TAB ===== -->
+    <div class="tab-content active" id="tab-dashboard">
+      <div class="role-switcher-bar">
+        <div class="rsb-label"><strong>Preview role:</strong> <span class="rsb-help">Sidebar &amp; dashboard adapt to show what each role can access</span></div>
+        <div class="dash-role-tabs">
+          <button class="dash-role-tab active" data-drole="user">User</button>
+          <button class="dash-role-tab" data-drole="technical">Technical</button>
+          <button class="dash-role-tab" data-drole="manager">Manager</button>
+          <button class="dash-role-tab" data-drole="techmgr">Technical Manager</button>
+        </div>
+      </div>
+
+      <!-- USER DASHBOARD -->
+      <div class="dash-view active" id="dv-user">
+        <div class="role-desc">
+          <div class="eyebrow">Dashboard · Standard User · Last login: Today, 09:14 AM</div>
+          <h2>Welcome back — you have 21 actions to complete</h2>
+          <p>23 policies require your acknowledgement. You've completed 3 so far. 2 training modules remain for this quarter.</p>
+        </div>
+        <div class="kpi-strip c4">
+          <div class="kpi-cell"><div class="kl">Compliance progress <span class="pl pe nd" style="font-size:9px">ACTION NEEDED</span></div><div class="kv">13<span class="u">%</span></div><div class="kf">3 of 23 policies acknowledged</div></div>
+          <div class="kpi-cell"><div class="kl">Policies to acknowledge</div><div class="kv">20</div><div class="kf">Action required for completion</div></div>
+          <div class="kpi-cell"><div class="kl">Training to complete</div><div class="kv">2<span class="u">/4</span></div><div class="kf">2 modules remaining</div></div>
+          <div class="kpi-cell"><div class="kl">Quiz completion</div><div class="kv">1</div><div class="kf">Quarterly quiz pending</div></div>
+        </div>
+        <div class="dg g4">
+          <!-- Your Policies -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Policies</div><div class="dcs">23 total · 20 need acknowledgement</div></div><div class="dcn">01</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1565B3" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="109.33" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="12" font-weight="600" fill="#1565B3">13%</text></svg>
+              <div class="ri"><div class="rv">3 <span class="sm">/ 23</span></div><div class="rl">acknowledged</div></div>
+            </div>
+            <div class="gh">First 6 policies (from full list)</div>
+            <ul class="il" style="font-size:11.5px">
+              <li class="ir"><span class="in">Acceptable Use</span><span class="pl ok">ACK</span></li>
+              <li class="ir"><span class="in">Access Control</span><span class="pl ok">ACK</span></li>
+              <li class="ir"><span class="in">Antimalware</span><span class="pl ok">ACK</span></li>
+              <li class="ir"><span class="in">Business Continuity/DR</span><span class="pl pe">TO ACK</span></li>
+              <li class="ir"><span class="in">Communication And Mobile Devices</span><span class="pl pe">TO ACK</span></li>
+              <li class="ir"><span class="in">Computer Systems And Equipment Use</span><span class="pl pe">TO ACK</span></li>
+            </ul>
+            <div class="dcf"><span>20 more need acknowledgement</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab-all-user').classList.add('active');document.querySelector('.content').scrollTop=0;">View all 23 →</a></div>
+          </div>
+          <!-- Your Tasks -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Tasks</div><div class="dcs">Actions you need to complete</div></div><div class="dcn">02</div></div>
+            <div class="hn"><span class="b">21</span><span class="o">to complete</span></div>
+            <div class="sl"><span><span class="sd" style="background:var(--amber)"></span>20 policy acknowledgements</span><span><span class="sd" style="background:var(--amber)"></span>1 quiz</span></div>
+            <div class="sb"><span class="sa" style="width:95%"></span><span class="sa" style="width:5%"></span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">Acknowledge remaining policies</span><span class="pl pe">20 left</span></li>
+              <li class="ir"><span class="in">Complete quarterly security quiz</span><span class="pl pe">1 left</span></li>
+            </ul>
+            <div class="dcf"><span>Start with policies →</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelector('.sb-link[data-tab=\'mytasks\']').click();">Begin acknowledgements</a></div>
+          </div>
+          <!-- What You Need to Know -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">What You Need to Know</div><div class="dcs">Orientation reading</div></div><div class="dcn">03</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="0" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="11" font-weight="600" fill="#1a1a1a">100%</text></svg>
+              <div class="ri"><div class="rv" style="color:#1E7A4F">Complete</div><div class="rl">22 min total · 3 May</div></div>
+            </div>
+            <ul class="il">
+              <li class="ir"><span class="in">Definition &amp; Scope of IT Security</span><span class="im">5 min</span></li>
+              <li class="ir"><span class="in">Why We Introduced the Policies</span><span class="im">4 min</span></li>
+              <li class="ir"><span class="in">How the Policies are Arranged</span><span class="im">7 min</span></li>
+              <li class="ir"><span class="in">Council's Obligations</span><span class="im">6 min</span></li>
+            </ul>
+            <div class="dcf"><span>✓ All readings complete</span></div>
+          </div>
+          <!-- Security Awareness -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Security Awareness</div><div class="dcs">Training modules · 2 to complete</div></div><div class="dcn">04</div></div>
+            <div class="hn"><span class="b">2</span><span class="o">completed</span><span class="tg tg-a">2 remaining</span></div>
+            <div style="font-size: 12px; color: var(--muted); margin: 8px 0;">Library · 9 topics total</div>
+            <ul class="il">
+              <li class="ir"><span class="in">9 Top Tips for Mobile</span><span class="pl ok">DONE</span></li>
+              <li class="ir"><span class="in">Business Email Compromise</span><span class="pl ok">DONE</span></li>
+              <li class="ir"><span class="in">Generative AI</span><span class="pl pe">TO START</span></li>
+              <li class="ir"><span class="in">Passwords &amp; Authentication</span><span class="pl pe">TO START</span></li>
+            </ul>
+            <div class="dcf"><span>2 modules left this quarter</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelector('.sb-link[data-tab=\'awareness-videos\']').click();">Start next module →</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECHNICAL DASHBOARD -->
+      <div class="dash-view" id="dv-technical">
+        <div class="role-desc">
+          <div class="eyebrow">Dashboard · Technical · Last login: Today, 09:14 AM</div>
+          <h2>Welcome back — you have 24 actions to complete</h2>
+          <p>45 policies require your acknowledgement (23 user + 22 technical). You've completed 21 so far. 2 training modules remain.</p>
+        </div>
+        <div class="kpi-strip c4">
+          <div class="kpi-cell"><div class="kl">Compliance progress <span class="pl pe nd" style="font-size:9px">ACTION NEEDED</span></div><div class="kv">47<span class="u">%</span></div><div class="kf">21 of 45 policies acknowledged</div></div>
+          <div class="kpi-cell"><div class="kl">Policies to acknowledge</div><div class="kv">24</div><div class="kf">Action required for completion</div></div>
+          <div class="kpi-cell"><div class="kl">Training to complete</div><div class="kv">2<span class="u">/4</span></div><div class="kf">2 modules remaining</div></div>
+          <div class="kpi-cell"><div class="kl">Quiz completion</div><div class="kv">1</div><div class="kf">Quarterly quiz pending</div></div>
+        </div>
+        <div class="dg g4">
+          <!-- Your Policies -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Policies</div><div class="dcs">User (23) + Technical (22) · 24 to acknowledge</div></div><div class="dcn">01</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1565B3" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="66.6" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="12" font-weight="600" fill="#1565B3">47%</text></svg>
+              <div class="ri"><div class="rv">21 <span class="sm">/ 45</span></div><div class="rl">acknowledged</div></div>
+            </div>
+            <div class="gh">By tier</div>
+            <ul class="il">
+              <li class="ir"><span class="in">User policies (23)</span><span class="im">3/23 ack</span></li>
+              <li class="ir"><span class="in">Technical policies (22)</span><span class="im">18/22 ack</span></li>
+            </ul>
+            <div class="dcf"><span>24 acknowledgements needed</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab-all-technical').classList.add('active');document.querySelector('.content').scrollTop=0;">View all →</a></div>
+          </div>
+          <!-- Your Tasks -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Tasks</div><div class="dcs">Actions you need to complete</div></div><div class="dcn">02</div></div>
+            <div class="hn"><span class="b">24</span><span class="o">to complete</span></div>
+            <div class="sl"><span><span class="sd" style="background:var(--amber)"></span>23 policy acks</span><span><span class="sd" style="background:var(--amber)"></span>1 quiz</span></div>
+            <div class="sb"><span class="sa" style="width:96%"></span><span class="sa" style="width:4%"></span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">Acknowledge user policies</span><span class="pl pe">20 left</span></li>
+              <li class="ir"><span class="in">Acknowledge technical policies</span><span class="pl pe">3 left</span></li>
+              <li class="ir"><span class="in">Quarterly security quiz</span><span class="pl pe">1 left</span></li>
+            </ul>
+            <div class="dcf"><span>Start with policies →</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelector('.sb-link[data-tab=\'mytasks\']').click();">Begin acknowledgements</a></div>
+          </div>
+          <!-- What You Need to Know -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">What You Need to Know</div><div class="dcs">Orientation reading</div></div><div class="dcn">03</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="0" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="11" font-weight="600" fill="#1a1a1a">100%</text></svg>
+              <div class="ri"><div class="rv" style="color:#1E7A4F">Complete</div><div class="rl">22 min total · 3 May</div></div>
+            </div>
+            <ul class="il">
+              <li class="ir"><span class="in">Definition &amp; Scope of IT Security</span><span class="im">5 min</span></li>
+              <li class="ir"><span class="in">Why We Introduced the Policies</span><span class="im">4 min</span></li>
+              <li class="ir"><span class="in">How the Policies are Arranged</span><span class="im">7 min</span></li>
+              <li class="ir"><span class="in">Council's Obligations</span><span class="im">6 min</span></li>
+            </ul>
+            <div class="dcf"><span>✓ All readings complete</span></div>
+          </div>
+          <!-- Security Awareness -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Security Awareness</div><div class="dcs">Training modules · 2 to complete</div></div><div class="dcn">04</div></div>
+            <div class="hn"><span class="b">2</span><span class="o">completed</span><span class="tg tg-a">2 remaining</span></div>
+            <div style="font-size: 12px; color: var(--muted); margin: 8px 0;">Library · 9 topics total</div>
+            <ul class="il">
+              <li class="ir"><span class="in">9 Top Tips for Mobile</span><span class="pl ok">DONE</span></li>
+              <li class="ir"><span class="in">Business Email Compromise</span><span class="pl ok">DONE</span></li>
+              <li class="ir"><span class="in">Generative AI</span><span class="pl pe">TO START</span></li>
+              <li class="ir"><span class="in">Passwords &amp; Authentication</span><span class="pl pe">TO START</span></li>
+            </ul>
+            <div class="dcf"><span>2 modules left this quarter</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelector('.sb-link[data-tab=\'awareness-videos\']').click();">Start next module →</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGER DASHBOARD -->
+      <div class="dash-view" id="dv-manager">
+        <div class="role-desc">
+          <div class="eyebrow">Dashboard · Manager · Last login: Today, 09:14 AM</div>
+          <h2>Team oversight &amp; policy management</h2>
+          <p>42 team members across two departments. 35 policies assigned (23 user + 12 manager). 2 policies need your acknowledgement.</p>
+        </div>
+        <div class="kpi-strip c5">
+          <div class="kpi-cell"><div class="kl">Team compliance</div><div class="kv">87<span class="u">%</span></div><div class="kf"><span class="dl up">+3 pts</span> WoW</div></div>
+          <div class="kpi-cell"><div class="kl">Your compliance</div><div class="kv">94<span class="u">%</span></div><div class="kf">33 of 35 ack · 2 to complete</div></div>
+          <div class="kpi-cell"><div class="kl">Actions needed</div><div class="kv">5</div><div class="kf">2 policy acks · 3 reviews</div></div>
+          <div class="kpi-cell"><div class="kl">Forms this month</div><div class="kv">12</div><div class="kf">3 incidents · 6 access · 3 term.</div></div>
+          <div class="kpi-cell"><div class="kl">Page views (7d)</div><div class="kv">1,847</div><div class="kf"><span class="dl up">+18%</span> WoW</div></div>
+        </div>
+        <div class="dg g3">
+          <!-- Policies -->
+          <div class="dc tall">
+            <div class="dch"><div><div class="dct">Your Policies</div><div class="dcs">User (23) + Manager (12) · 2 to acknowledge</div></div><div class="dcn">01</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1565B3" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="7.54" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="12" font-weight="600" fill="#1a1a1a">94%</text></svg>
+              <div class="ri"><div class="rv">33 <span class="sm">/ 35</span></div><div class="rl">acknowledged</div></div>
+            </div>
+            <div class="gh">User policies (all complete)</div>
+            <ul class="il" style="font-size:11.5px">
+              <li class="ir"><span class="in">All 23 user policies</span><span class="pl ok">ACK</span></li>
+            </ul>
+            <div class="gh">Manager policies (2 to complete)</div>
+            <ul class="il" style="font-size:11.5px">
+              <li class="ir"><span class="in">Access Control (M)</span><span class="pl ok">ACK</span></li>
+              <li class="ir"><span class="in">Remote Access (M)</span><span class="pl pe">TO ACK</span></li>
+              <li class="ir"><span class="in">Email (M)</span><span class="pl pe">TO ACK</span></li>
+              <li class="ir"><span class="in">+ 9 more manager policies</span><span class="pl ok">ACK</span></li>
+            </ul>
+            <div class="dcf"><span>2 acknowledgements needed</span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab-all-manager').classList.add('active');document.querySelector('.content').scrollTop=0;">View all →</a></div>
+          </div>
+          <!-- Tasks -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Actions</div><div class="dcs">Items needing your attention</div></div><div class="dcn">02</div></div>
+            <div class="hn"><span class="b">5</span><span class="o">to complete</span></div>
+            <div class="sl"><span><span class="sd" style="background:var(--amber)"></span>2 policy acks</span><span><span class="sd" style="background:var(--accent)"></span>3 reviews</span></div>
+            <div class="sb"><span class="sa" style="width:40%"></span><span style="background:var(--accent);width:60%"></span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">Acknowledge — Remote Access (M)</span><span class="pl pe">TO DO</span></li>
+              <li class="ir"><span class="in">Acknowledge — Email (M)</span><span class="pl pe">TO DO</span></li>
+              <li class="ir"><span class="in">Review · Cloud Services policy</span><span class="pl ne">REVIEW</span></li>
+              <li class="ir"><span class="in">Complete content questionnaire</span><span class="pl ne">REVIEW</span></li>
+              <li class="ir"><span class="in">Complete quarterly quiz</span><span class="pl pe">TO DO</span></li>
+            </ul>
+            <div class="dcf"><span></span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelector('.sb-link[data-tab=\'mytasks\']').click();">Start next action →</a></div>
+          </div>
+          <!-- What You Need to Know -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">What You Need to Know</div><div class="dcs">Orientation reading</div></div><div class="dcn">03</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="0" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="11" font-weight="600" fill="#1a1a1a">100%</text></svg>
+              <div class="ri"><div class="rv" style="color:#1E7A4F">Complete</div><div class="rl">22 min total · 3 May</div></div>
+            </div>
+            <ul class="il">
+              <li class="ir"><span class="in">Definition &amp; Scope</span><span class="im">5 min</span></li>
+              <li class="ir"><span class="in">Why We Introduced</span><span class="im">4 min</span></li>
+              <li class="ir"><span class="in">How Arranged</span><span class="im">7 min</span></li>
+              <li class="ir"><span class="in">Council's Obligations</span><span class="im">6 min</span></li>
+            </ul>
+            <div class="dcf"><span>✓ All readings complete</span></div>
+          </div>
+          <!-- Reporting -->
+          <div class="dc is-new">
+            <div class="dch"><div><div class="dct">Team Reporting</div><div class="dcs">12-week trend</div></div><div class="dcn">04</div></div>
+            <div class="hn"><span class="b">87<span style="font-size:16px;color:var(--muted);font-weight:400">%</span></span><span class="o">team compliance</span></div>
+            <div class="bc"><div class="bb" style="height:30%"></div><div class="bb" style="height:42%"></div><div class="bb" style="height:38%"></div><div class="bb" style="height:55%"></div><div class="bb" style="height:48%"></div><div class="bb" style="height:62%"></div><div class="bb" style="height:58%"></div><div class="bb" style="height:70%"></div><div class="bb" style="height:65%"></div><div class="bb" style="height:78%"></div><div class="bb" style="height:82%"></div><div class="bb now" style="height:90%"></div></div>
+            <div class="spk"><span>W7</span><span>weekly team compliance</span><span>W18</span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">User Compliance Report</span><span class="im">87%</span></li>
+              <li class="ir"><span class="in">User Acceptance Report</span><span class="im">91%</span></li>
+              <li class="ir"><span class="in">Page Views (7d)</span><span class="im">1,847</span></li>
+              <li class="ir"><span class="in">Client Menu</span><span class="im">→</span></li>
+            </ul>
+            <div class="dcf"><span>Trending up</span></div>
+          </div>
+          <!-- Forms -->
+          <div class="dc is-new">
+            <div class="dch"><div><div class="dct">Forms Submitted</div><div class="dcs">This month · your department</div></div><div class="dcn">05</div></div>
+            <div class="hn"><span class="b">12</span><span class="o">submitted</span></div>
+            <div class="sl"><span><span class="sd" style="background:var(--red)"></span>3 incident</span><span><span class="sd" style="background:var(--amber)"></span>6 access</span><span><span class="sd" style="background:var(--green)"></span>3 term.</span></div>
+            <div class="sb"><span class="sr" style="width:25%"></span><span class="sa" style="width:50%"></span><span class="sg" style="width:25%"></span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">Incident Report Form</span><span class="im">3</span></li>
+              <li class="ir"><span class="in">Remote Access Request</span><span class="im">6</span></li>
+              <li class="ir"><span class="in">User Termination</span><span class="im">3</span></li>
+            </ul>
+            <div class="dcf"><span>+ Submit new form</span><a href="#" class="dcl" onclick="event.preventDefault(); alert('Forms library - Coming soon');">All forms →</a></div>
+          </div>
+          <!-- Documentation -->
+          <div class="dc is-new">
+            <div class="dch"><div><div class="dct">Documentation</div><div class="dcs">Reference library</div></div><div class="dcn">06</div></div>
+            <div class="hn"><span class="b">2</span><span class="o">documents</span><span class="tg tg-g">Updated recently</span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">PMaaS Admin Guide</span><span class="im">v3.2 · Apr</span></li>
+              <li class="ir"><span class="in">AI Guidelines</span><span class="im">v1.4 · May</span></li>
+            </ul>
+            <div class="gh">Recent updates</div>
+            <ul class="il">
+              <li class="ir"><span class="in">Admin Guide updated</span><span class="im">2d ago</span></li>
+              <li class="ir"><span class="in">AI Guidelines · new section</span><span class="im">5d ago</span></li>
+            </ul>
+            <div class="dcf"><span>All current</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECHNICAL MANAGER DASHBOARD -->
+      <div class="dash-view" id="dv-techmgr">
+        <div class="role-desc">
+          <div class="eyebrow">Dashboard · Technical Manager · Last login: Today, 09:14 AM</div>
+          <h2>Portfolio-wide compliance &amp; regulatory oversight</h2>
+          <p>This organization. 57 policies assigned (23 user + 12 manager + 22 technical). 4 policies need acknowledgement. 1 regulatory framework needs attention.</p>
+        </div>
+        <div class="kpi-strip c5">
+          <div class="kpi-cell"><div class="kl">Org compliance</div><div class="kv">91<span class="u">%</span></div><div class="kf"><span class="dl up">+2 pts</span> QoQ</div></div>
+          <div class="kpi-cell"><div class="kl">Your compliance</div><div class="kv">93<span class="u">%</span></div><div class="kf">53 of 57 ack · 4 to complete</div></div>
+          <div class="kpi-cell"><div class="kl">Actions needed</div><div class="kv">8</div><div class="kf">4 policy acks · 4 reviews</div></div>
+          <div class="kpi-cell"><div class="kl">Regulatory attention</div><div class="kv">1</div><div class="kf">PCI DSS compliance needs attention</div></div>
+          <div class="kpi-cell"><div class="kl">Page views (7d)</div><div class="kv">5,412</div><div class="kf"><span class="dl up">+9%</span> WoW</div></div>
+        </div>
+        <div class="dg g4">
+          <!-- Policies -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Policies</div><div class="dcs">U (23) + M (12) + T (22) · 4 to acknowledge</div></div><div class="dcn">01</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1565B3" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="8.83" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="12" font-weight="600" fill="#1a1a1a">93%</text></svg>
+              <div class="ri"><div class="rv">53 <span class="sm">/ 57</span></div><div class="rl">acknowledged</div></div>
+            </div>
+            <div class="gh">By tier</div>
+            <ul class="il"><li class="ir"><span class="in">User (23)</span><span class="im">23/23 ✓</span></li><li class="ir"><span class="in">Manager (12)</span><span class="im">11/12</span></li><li class="ir"><span class="in">Technical (22)</span><span class="im">19/22</span></li></ul>
+            <div class="dcf"><span>4 acknowledgements needed</span><a href="#" class="dcl" onclick="event.preventDefault(); 
+                     document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+                     document.getElementById('tab-all-techmgr').classList.add('active');
+                     document.querySelector('.content').scrollTop=0;">View all →</a></div>
+          </div>
+          <!-- Tasks -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Your Actions</div><div class="dcs">Your pending actions</div></div><div class="dcn">02</div></div>
+            <div class="hn"><span class="b">8</span><span class="o">to complete</span></div>
+            <div class="sl"><span><span class="sd" style="background:var(--amber)"></span>4 policy acks</span><span><span class="sd" style="background:var(--accent)"></span>4 reviews</span></div>
+            <div class="sb"><span class="sa" style="width:50%"></span><span style="background:var(--accent);width:50%"></span></div>
+            <ul class="il">
+              <li class="ir"><span class="in">Acknowledge — 4 technical policies</span><span class="pl pe">TO DO</span></li>
+              <li class="ir"><span class="in">Review · ISO 27002 mapping</span><span class="pl ne">REVIEW</span></li>
+              <li class="ir"><span class="in">PCI DSS gap analysis</span><span class="pl pe">TO DO</span></li>
+              <li class="ir"><span class="in">Cloud services questionnaire</span><span class="pl ne">REVIEW</span></li>
+            </ul>
+            <div class="dcf"><span></span><a href="#" class="dcl" onclick="event.preventDefault(); document.querySelector('.sb-link[data-tab=\'mytasks\']').click();">Start next action →</a></div>
+          </div>
+          <!-- Reporting -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Org Reporting</div><div class="dcs">12-week trend</div></div><div class="dcn">03</div></div>
+            <div class="hn"><span class="b">91<span style="font-size:16px;color:var(--muted);font-weight:400">%</span></span><span class="o">org compliance</span></div>
+            <div class="bc"><div class="bb" style="height:55%"></div><div class="bb" style="height:60%"></div><div class="bb" style="height:58%"></div><div class="bb" style="height:68%"></div><div class="bb" style="height:65%"></div><div class="bb" style="height:74%"></div><div class="bb" style="height:72%"></div><div class="bb" style="height:80%"></div><div class="bb" style="height:82%"></div><div class="bb" style="height:85%"></div><div class="bb" style="height:88%"></div><div class="bb now" style="height:91%"></div></div>
+            <div class="spk"><span>W7</span><span>compliance trend</span><span>W18</span></div>
+            <ul class="il"><li class="ir"><span class="in">User compliance</span><span class="im">91%</span></li><li class="ir"><span class="in">User acceptance</span><span class="im">94%</span></li><li class="ir"><span class="in">Tech ack rate</span><span class="im">86%</span></li></ul>
+            <div class="dcf"><span>Trending up</span></div>
+          </div>
+          <!-- Forms -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Forms Submitted</div><div class="dcs">Last 30 days · organization-wide</div></div><div class="dcn">04</div></div>
+            <div class="hn"><span class="b">28</span><span class="o">submitted</span></div>
+            <div class="sl"><span><span class="sd" style="background:var(--red)"></span>5 incident</span><span><span class="sd" style="background:var(--amber)"></span>14 access</span><span><span class="sd" style="background:var(--green)"></span>9 term.</span></div>
+            <div class="sb"><span class="sr" style="width:18%"></span><span class="sa" style="width:50%"></span><span class="sg" style="width:32%"></span></div>
+            <ul class="il"><li class="ir"><span class="in">Incident Report</span><span class="im">5</span></li><li class="ir"><span class="in">Remote Access Request</span><span class="im">14</span></li><li class="ir"><span class="in">User Termination</span><span class="im">9</span></li></ul>
+            <div class="dcf"><span>+ Submit new form</span></div>
+          </div>
+          <!-- Documentation -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">Documentation</div><div class="dcs">Reference library</div></div><div class="dcn">05</div></div>
+            <div class="hn"><span class="b">7</span><span class="o">docs</span><span class="tg tg-g">2 updated</span></div>
+            <ul class="il"><li class="ir"><span class="in">PMaaS Admin Guide</span><span class="im">v3.2</span></li><li class="ir"><span class="in">AI Guidelines</span><span class="im">v1.4</span></li><li class="ir"><span class="in">Encryption Standards</span><span class="im">v2.0</span></li><li class="ir"><span class="in">+ 4 more</span><span class="im">—</span></li></ul>
+            <div class="dcf"><span>All current</span></div>
+          </div>
+          <!-- What You Need to Know -->
+          <div class="dc">
+            <div class="dch"><div><div class="dct">What You Need to Know</div><div class="dcs">Orientation</div></div><div class="dcn">06</div></div>
+            <div class="rr">
+              <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#eee" stroke-width="5"/><circle cx="26" cy="26" r="20" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="0" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-family="SF Mono,Menlo,monospace" font-size="11" font-weight="600" fill="#1a1a1a">100%</text></svg>
+              <div class="ri"><div class="rv" style="color:#1E7A4F">Complete</div><div class="rl">22 min · 3 May</div></div>
+            </div>
+            <ul class="il"><li class="ir"><span class="in">Definition &amp; Scope</span><span class="im">5 min</span></li><li class="ir"><span class="in">Why Introduced</span><span class="im">4 min</span></li><li class="ir"><span class="in">How Arranged</span><span class="im">7 min</span></li><li class="ir"><span class="in">Obligations</span><span class="im">6 min</span></li></ul>
+            <div class="dcf"><span>✓ All readings complete</span></div>
+          </div>
+          <!-- Regulatory Compliance -->
+          <div class="dc is-new">
+            <div class="dch"><div><div class="dct">Regulatory Compliance</div><div class="dcs">Framework alignment · 1 needs attention</div></div><div class="dcn">07</div></div>
+            <div class="hn"><span class="b">6</span><span class="o">/ 7 aligned</span><span class="tg tg-a">PCI DSS 74%</span></div>
+            <div class="isor"><span class="ison">ISO 22313</span><div class="isob"><span class="bg" style="width:96%"></span></div><span class="isop">96%</span></div>
+            <div class="isor"><span class="ison">ISO 27002</span><div class="isob"><span class="bg" style="width:94%"></span></div><span class="isop">94%</span></div>
+            <div class="isor"><span class="ison">ISO 27017</span><div class="isob"><span class="bg" style="width:91%"></span></div><span class="isop">91%</span></div>
+            <div class="isor"><span class="ison">PCI DSS</span><div class="isob"><span class="bw" style="width:74%"></span></div><span class="isop">74%</span></div>
+            <div class="isor"><span class="ison">PSN</span><div class="isob"><span class="bg" style="width:88%"></span></div><span class="isop">88%</span></div>
+            <div class="isor"><span class="ison">CAF</span><div class="isob"><span class="bg" style="width:90%"></span></div><span class="isop">90%</span></div>
+            <div class="isor"><span class="ison">CE+</span><div class="isob"><span class="bg" style="width:93%"></span></div><span class="isop">93%</span></div>
+            <div class="dcf"><span>PCI DSS compliance in progress</span></div>
+          </div>
+          <!-- Client Menu -->
+          <div class="dc tall">
+            <div class="dch"><div><div class="dct">Client Menu</div><div class="dcs">PPSNext UK Policy Demo – Premium</div></div><div class="dcn">08</div></div>
+            
+            <div class="gh">Users</div>
+            <ul class="il" style="font-size:11.5px">
+              <li class="ir"><span class="in">Active Users</span><span class="im mono">3</span></li>
+              <li class="ir"><span class="in">Stakeholders</span><span class="im mono">0 / 20</span></li>
+              <li class="ir"><span class="in">Licences In Use</span><span class="im mono">3 / Unlim.</span></li>
+            </ul>
+            
+            <div class="gh">Key Statistics</div>
+            <ul class="il" style="font-size:11.5px">
+              <li class="ir"><span class="in">Licence Expiry</span><span class="im mono">22-May-2026</span></li>
+              <li class="ir"><span class="in">Site Users Today</span><span class="im mono">1</span></li>
+              <li class="ir"><span class="in">Failed Logins Today</span><span class="im mono">0</span></li>
+            </ul>
+            
+            <div class="gh">Quick Access</div>
+            <ul class="il" style="font-size:11.5px">
+              <li class="ir"><span class="in">Setup &amp; Settings</span><span class="im">→</span></li>
+              <li class="ir"><span class="in">Reports</span><span class="im">→</span></li>
+              <li class="ir"><span class="in">Actions</span><span class="im">→</span></li>
+            </ul>
+            
+            <div class="dcf"><span>Your admin panel</span><a href="#" class="dcl" onclick="event.preventDefault(); 
+                     document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+                     document.getElementById('tab-clientmenu').classList.add('active');
+                     document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+                     var cmLink=document.querySelector('.sb-link[data-tab=\'clientmenu\']');
+                     if(cmLink) cmLink.classList.add('active');
+                     document.querySelector('.content').scrollTop=0;">Open Client Menu →</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <!-- ===== USER TAB ===== -->
+    <div class="tab-content" id="tab-user">
+      <div class="pts">
+        <div class="pth"><h3>User Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">1</td><td>Acceptable Use</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">17</td><td>Legal Compliance</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ===== MANAGER TAB (sidebar — manager content only) ===== -->
+    <div class="tab-content" id="tab-manager">
+      <div class="pts">
+        <div class="pth"><h3>Manager Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">5</td><td>Cloud Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">13</td><td>Hardware Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ===== TECHNICAL TAB (sidebar — technical content only) ===== -->
+    <div class="tab-content" id="tab-technical">
+      <div class="pts">
+        <div class="pth"><h3>Technical Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">5</td><td>Cloud Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">11</td><td>Firewall</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">12</td><td>Guest Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">13</td><td>Hardware Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">18</td><td>Network Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">24</td><td>Server Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ===== ALL-USER (dashboard View all — User role) ===== -->
+    <div class="tab-content" id="tab-all-user">
+      <div class="pts">
+        <div class="pth"><h3>User Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">1</td><td>Acceptable Use</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">17</td><td>Legal Compliance</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ===== ALL-TECHNICAL (dashboard View all — Technical role: User + Technical) ===== -->
+    <div class="tab-content" id="tab-all-technical">
+      <div class="pts">
+        <div class="pth"><h3>User Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">1</td><td>Acceptable Use</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">17</td><td>Legal Compliance</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+        <div class="pth" style="margin-top: 32px;"><h3>Technical Policies Acceptance Status</h3></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">5</td><td>Cloud Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">11</td><td>Firewall</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">12</td><td>Guest Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">13</td><td>Hardware Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">18</td><td>Network Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">24</td><td>Server Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ===== ALL-MANAGER (dashboard View all — Manager role: User + Manager) ===== -->
+    <div class="tab-content" id="tab-all-manager">
+      <div class="pts">
+        <div class="pth"><h3>User Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">1</td><td>Acceptable Use</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">17</td><td>Legal Compliance</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+        <div class="pth" style="margin-top: 32px;"><h3>Manager Policies Acceptance Status</h3></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">5</td><td>Cloud Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">13</td><td>Hardware Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ===== ALL-TECHMGR (dashboard View all — Tech Manager: User + Manager + Technical) ===== -->
+    <div class="tab-content" id="tab-all-techmgr">
+      <div class="pts">
+        <div class="pth"><h3>User Policies Acceptance Status</h3><button class="bbtn" onclick="document.querySelector('.sb-link[data-tab=\'dashboard\']').click();">Back</button></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">1</td><td>Acceptable Use</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">17</td><td>Legal Compliance</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+        <div class="pth" style="margin-top: 32px;"><h3>Manager Policies Acceptance Status</h3></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">5</td><td>Cloud Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">13</td><td>Hardware Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+        <div class="pth" style="margin-top: 32px;"><h3>Technical Policies Acceptance Status</h3></div>
+        <table class="ptbl"><thead><tr><th class="cid">Policy</th><th>Policy Name / Title</th><th class="cst">Accepted</th></tr></thead><tbody>
+          <tr><td class="cid">2</td><td>Access Control</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">3</td><td>Antimalware</td><td><span class="sc ac">Accepted ✓</span></td></tr>
+          <tr><td class="cid">4</td><td>Business Continuity/DR</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">5</td><td>Cloud Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">6</td><td>Communication And Mobile Devices</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">7</td><td>Computer Systems And Equipment Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">8</td><td>Computing Technology For Councillors</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">9</td><td>Cyber Crime And Security Incidents</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">10</td><td>Email</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">11</td><td>Firewall</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">12</td><td>Guest Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">13</td><td>Hardware Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">14</td><td>Information Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">15</td><td>Internet Use</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">16</td><td>Laptop, Hybrid And Tablet Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">18</td><td>Network Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">19</td><td>Online Services</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">20</td><td>Password And Authentication</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">21</td><td>Personnel Management</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">22</td><td>Physical Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">23</td><td>Remote Access</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+          <tr><td class="cid">24</td><td>Server Security</td><td><span class="sc na">Not Accepted ✕</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+        <!-- ===== CLIENT MENU TAB ===== -->
+    <div class="tab-content" id="tab-clientmenu">
+      <div class="cm-page">
+        <div class="eyebrow" style="margin-bottom:4px">ADMIN · CLIENT MENU</div>
+        <h2 style="font-size:22px;font-weight:700;color:var(--text);margin:0 0 4px">PPSNext UK Policy Demo</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 20px">Premium plan · Licence expires 22 May 2026</p>
+
+        <!-- Active Questionnaire Banner -->
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--text);display:inline-block"></span>
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);font-weight:600;margin-bottom:2px">Active Questionnaire</div>
+              <div style="font-size:13px;font-weight:500;color:var(--text)">Version 22 — ISO 27002:2022 update is pending review</div>
+            </div>
+          </div>
+          <a href="#" class="bbtn" onclick="event.preventDefault();" style="font-size:12px">Open →</a>
+        </div>
+
+        <!-- KPI Cards -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="font-size:28px;font-weight:700;color:var(--text)">3</div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-top:2px">Active Users</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">3 of unlimited licences</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="font-size:28px;font-weight:700;color:var(--text)">0</div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-top:2px">Stakeholders</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">0 of 20</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="font-size:28px;font-weight:700;color:var(--text)">1</div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-top:2px">Site Users Today</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">1 unique visit</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="font-size:28px;font-weight:700;color:var(--text)">0</div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-top:2px">Failed Logins Today</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">No issues</div>
+          </div>
+        </div>
+
+        <!-- Section Cards Grid: Row 1 -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px">
+          <!-- Setup -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Setup</span>
+              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--muted)">6</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;font-size:12.5px;line-height:2;color:var(--text)">
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Settings</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">SAML Settings</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">SCIM Settings</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Policy Settings</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Client Policy Settings</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Quizzes</a></li>
+            </ul>
+          </div>
+          <!-- Users -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Users</span>
+              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--muted)">4</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;font-size:12.5px;line-height:2;color:var(--text)">
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">User List</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Add a User</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Import Users</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Stakeholders</a></li>
+            </ul>
+          </div>
+          <!-- Reports -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Reports</span>
+              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--muted)">6</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;font-size:12.5px;line-height:2;color:var(--text)">
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">User Activity</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Stakeholder Comments</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Weekly Summary</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">PMaaS Exceptions Register</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">PMaaS Task Register</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Report Scheduler</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section Cards Grid: Row 2 -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <!-- Compliance Reporting -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Compliance Reporting</span>
+              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--muted)">4</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;font-size:12.5px;line-height:2;color:var(--text)">
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">User Compliance Report</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">User Acceptance Report</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Page Views Report</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">User Views Report</a></li>
+            </ul>
+          </div>
+          <!-- Actions -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Actions</span>
+              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--muted)">5</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;font-size:12.5px;line-height:2;color:var(--text)">
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Send Policy Review Reminders</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Send User Notifications</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Export Policy to Word</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Export AI Content to Word</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Compliance Index Export</a></li>
+            </ul>
+          </div>
+          <!-- Support -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Support</span>
+              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--muted)">5</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;font-size:12.5px;line-height:2;color:var(--text)">
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Content Change Requests</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Support Requests / Bug Reports</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">View Your Change Log</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">Guides and Documentation</a></li>
+              <li><a href="#" onclick="event.preventDefault();" style="color:var(--text);text-decoration:none">AI Guideline</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MY TASKS TAB ===== -->
+    <div class="tab-content" id="tab-mytasks">
+      <div class="mt-page">
+        <div class="mt-head">
+          <div class="eyebrow">For You</div>
+          <h2 class="mt-title">My Tasks</h2>
+          <p class="mt-sub">21 things to take action on. Work through them at your own pace — your progress is saved automatically.</p>
+        </div>
+
+        <!-- Progress strip -->
+        <div class="mt-progress">
+          <div class="mt-prog-stat"><div class="mt-prog-num">20</div><div class="mt-prog-lbl">To acknowledge</div></div>
+          <div class="mt-prog-stat"><div class="mt-prog-num">2</div><div class="mt-prog-lbl">To complete</div></div>
+          <div class="mt-prog-stat"><div class="mt-prog-num">1</div><div class="mt-prog-lbl">To take</div></div>
+          <div class="mt-prog-stat"><div class="mt-prog-num" style="color:#2D6A4F">11</div><div class="mt-prog-lbl">Done this month</div></div>
+        </div>
+
+        <!-- Filter chips -->
+        <div class="mt-filters">
+          <button class="mt-chip mt-chip-active">All <span class="mt-chip-n">21</span></button>
+          <button class="mt-chip">Policies <span class="mt-chip-n">20</span></button>
+          <button class="mt-chip">Questionnaires <span class="mt-chip-n">2</span></button>
+          <button class="mt-chip">Quizzes <span class="mt-chip-n">1</span></button>
+        </div>
+
+        <!-- Group: Policies to acknowledge -->
+        <div class="mt-group">
+          <div class="mt-group-head">
+            <span class="mt-group-icon" style="background:#E0E7FF;color:#1F3A5F">📋</span>
+            <span class="mt-group-name">Policies to acknowledge</span>
+            <span class="mt-group-count">20 items</span>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📋</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Mobile Device Policy</div>
+              <div class="mt-task-meta">User Content · Updated 3 May</div>
+            </div>
+            <button class="mt-task-btn">Read &amp; acknowledge →</button>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📋</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Acceptable Use Policy</div>
+              <div class="mt-task-meta">User Content · Updated 1 May</div>
+            </div>
+            <button class="mt-task-btn">Read &amp; acknowledge →</button>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📋</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Password Policy</div>
+              <div class="mt-task-meta">User Content</div>
+            </div>
+            <button class="mt-task-btn">Read &amp; acknowledge →</button>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📋</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Business Continuity / DR</div>
+              <div class="mt-task-meta">User Content</div>
+            </div>
+            <button class="mt-task-btn">Read &amp; acknowledge →</button>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📋</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Communication and Mobile Devices</div>
+              <div class="mt-task-meta">User Content</div>
+            </div>
+            <button class="mt-task-btn">Read &amp; acknowledge →</button>
+          </div>
+          <div class="mt-task mt-task-collapsed">
+            <div class="mt-task-icon">📋</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">15 more policies</div>
+              <div class="mt-task-meta">Computer Systems, Cyber Crime, Information Management, and others</div>
+            </div>
+            <button class="mt-task-btn mt-task-btn-secondary">Show all →</button>
+          </div>
+        </div>
+
+        <!-- Group: Questionnaires to complete -->
+        <div class="mt-group">
+          <div class="mt-group-head">
+            <span class="mt-group-icon" style="background:#FEF3C7;color:#B45309">📝</span>
+            <span class="mt-group-name">Questionnaires to complete</span>
+            <span class="mt-group-count">2 items</span>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📝</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Version 22 — ISO 27002:2022 Update</div>
+              <div class="mt-task-meta">35 questions · Est. 25 min</div>
+            </div>
+            <button class="mt-task-btn">Start →</button>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">📝</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Q2 Security Practices Review</div>
+              <div class="mt-task-meta">12 questions · Est. 8 min</div>
+            </div>
+            <button class="mt-task-btn">Start →</button>
+          </div>
+        </div>
+
+        <!-- Group: Quizzes to take -->
+        <div class="mt-group">
+          <div class="mt-group-head">
+            <span class="mt-group-icon" style="background:#DCFCE7;color:#2D6A4F">🎓</span>
+            <span class="mt-group-name">Quizzes to take</span>
+            <span class="mt-group-count">1 item</span>
+          </div>
+          <div class="mt-task">
+            <div class="mt-task-icon">🎓</div>
+            <div class="mt-task-body">
+              <div class="mt-task-title">Quarterly Security Quiz — Q2 2026</div>
+              <div class="mt-task-meta">10 questions · Est. 8 min</div>
+            </div>
+            <button class="mt-task-btn">Start →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== QUESTIONNAIRES TAB (3-step flow, simplified) ===== -->
+    <div class="tab-content" id="tab-questionnaires">
+
+      <!-- STEP 1: List view -->
+      <div class="qn-view qn-view-active" id="qn-list">
+        <div class="mt-head">
+          <div class="eyebrow">For You</div>
+          <h2 class="mt-title">Questionnaires</h2>
+          <p class="mt-sub">Pending and completed questionnaires. You can re-read completed ones anytime.</p>
+        </div>
+
+        <div class="qn-section-label">Pending</div>
+        <div class="qn-card qn-card-pending" onclick="qnGoTo('details')">
+          <div class="qn-card-head">
+            <div class="qn-card-icon">📋</div>
+            <div class="qn-card-info">
+              <div class="qn-card-title">Version 22 — ISO 27002:2022 Update</div>
+              <div class="qn-card-meta">Major content update · 35 questions · Est. 25 min</div>
+            </div>
+            <span class="pill pe nd">NOT STARTED</span>
+          </div>
+          <div class="qn-card-progress">
+            <div class="qn-progress-bar"><span style="width:0%"></span></div>
+            <div class="qn-progress-meta">0 of 35 answered</div>
+          </div>
+          <div class="qn-card-foot">
+            <span>Started: —</span>
+            <span class="qn-card-cta">Start →</span>
+          </div>
+        </div>
+
+        <div class="qn-card qn-card-pending" onclick="qnGoTo('details')">
+          <div class="qn-card-head">
+            <div class="qn-card-icon">📋</div>
+            <div class="qn-card-info">
+              <div class="qn-card-title">Q2 Security Practices Review</div>
+              <div class="qn-card-meta">Quarterly check-in · 12 questions · Est. 8 min</div>
+            </div>
+            <span class="pill pe nd">NOT STARTED</span>
+          </div>
+          <div class="qn-card-progress">
+            <div class="qn-progress-bar"><span style="width:0%"></span></div>
+            <div class="qn-progress-meta">0 of 12 answered</div>
+          </div>
+          <div class="qn-card-foot">
+            <span>Started: —</span>
+            <span class="qn-card-cta">Start →</span>
+          </div>
+        </div>
+
+        <div class="qn-section-label" style="margin-top:24px">Completed</div>
+        <div class="qn-card qn-card-done" onclick="qnGoTo('respond')">
+          <div class="qn-card-head">
+            <div class="qn-card-icon" style="background:#DCFCE7;color:#2D6A4F">✓</div>
+            <div class="qn-card-info">
+              <div class="qn-card-title">Q1 Security Practices Review</div>
+              <div class="qn-card-meta">Completed 15 Feb 2026 · 12 of 12 answered</div>
+            </div>
+            <span class="qn-card-cta">Re-read →</span>
+          </div>
+        </div>
+        <div class="qn-card qn-card-done" onclick="qnGoTo('respond')">
+          <div class="qn-card-head">
+            <div class="qn-card-icon" style="background:#DCFCE7;color:#2D6A4F">✓</div>
+            <div class="qn-card-info">
+              <div class="qn-card-title">2025 Annual Security Survey</div>
+              <div class="qn-card-meta">Completed 20 Jan 2026 · 28 of 28 answered</div>
+            </div>
+            <span class="qn-card-cta">Re-read →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Contact details (simplified, no comments) -->
+      <div class="qn-view" id="qn-details">
+        <div class="qn-top-bar">
+          <span style="font-size:14px;font-weight:500;color:var(--text)">Client Questionnaire</span>
+          <div class="qn-top-actions">
+            <button class="bbtn" style="color:var(--red);border-color:var(--red);font-size:12px" onclick="alert('Finalise & Submit')">Finalise &amp; Submit →</button>
+            <button class="bbtn" style="font-size:12px">Need Help/Support?</button>
+            <button class="qn-exit-btn" onclick="qnGoTo('list')">Exit</button>
+          </div>
+        </div>
+
+        <div class="qn-detail-card">
+          <div class="qn-detail-head">
+            <div>
+              <h2 class="mt-title" style="font-size:22px">Version 22 — ISO 27002:2022 Update</h2>
+              <p class="mt-sub" style="margin-top:4px">Confirm your contact details to begin. Your responses are saved as you go.</p>
+            </div>
+            <div class="qn-detail-stats">
+              <div><strong>35</strong> questions</div>
+              <div><strong>~25</strong> min</div>
+            </div>
+          </div>
+
+          <div class="qn-form">
+            <div class="qn-field">
+              <label>Name</label>
+              <input type="text" value="Sarah Wong" />
+            </div>
+            <div class="qn-field">
+              <label>Title / Position</label>
+              <input type="text" value="Information Security Officer" />
+            </div>
+            <div class="qn-field">
+              <label>Contact Phone</label>
+              <input type="tel" value="+44 20 7946 0958" />
+            </div>
+            <div class="qn-field">
+              <label>Contact Email Address</label>
+              <input type="email" value="sarah.wong@council.gov.uk" />
+            </div>
+            <div class="qn-field-full" style="grid-column:span 2">
+              <label>Comments</label>
+              <textarea placeholder="Please leave any comments you have about the questionnaire process." style="border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:13.5px;font-family:inherit;color:var(--text);background:white;min-height:80px;resize:vertical;width:100%"></textarea>
+            </div>
+          </div>
+
+          <div class="qn-detail-foot">
+            <button class="qn-btn-primary" style="background:var(--brand-blue)" onclick="qnGoTo('list')">Save</button>
+            <button class="qn-btn-primary" style="background:var(--green)" onclick="qnGoTo('respond')">Your questionnaire responses →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Single-page question response (UX REDESIGN, simplified) -->
+      <div class="qn-view" id="qn-respond">
+        <div class="qn-top-bar">
+          <span style="font-size:14px;font-weight:500;color:var(--text)">Your Questionnaire</span>
+          <div class="qn-top-actions">
+            <span class="qn-saved-status">✓ Auto-saved</span>
+            <button class="bbtn" style="color:var(--red);border-color:var(--red);font-size:12px" onclick="alert('Finalise & Submit')">Finalise &amp; Submit →</button>
+            <button class="bbtn" style="font-size:12px" onclick="alert('Need Help/Support?')">Need Help/Support?</button>
+            <button class="qn-exit-btn" onclick="qnGoTo('list')">Exit</button>
+          </div>
+        </div>
+
+        <div class="qn-respond-layout">
+
+          <!-- Left: question navigator (flat list of all 35 questions) -->
+          <aside class="qn-nav">
+            <div class="qn-nav-head">
+              <div class="qn-nav-title">Version 22 — ISO 27002:2022</div>
+              <div class="qn-nav-progress">
+                <div class="qn-nav-pct">3<span>/35</span></div>
+                <div class="qn-progress-bar"><span style="width:8%"></span></div>
+                <div class="qn-progress-meta">9% complete</div>
+              </div>
+            </div>
+
+            <div class="qn-nav-section" style="max-height:520px;overflow-y:auto">
+              <a class="qn-nav-item qn-nav-done" onclick="qnSelectQ(1)"><span class="qn-nav-num">1</span><span class="qn-nav-text">Cyber Crime and Security Incidents</span><span class="qn-nav-status">✓</span></a>
+              <a class="qn-nav-item qn-nav-done" onclick="qnSelectQ(2)"><span class="qn-nav-num">2</span><span class="qn-nav-text">Information Management</span><span class="qn-nav-status">✓</span></a>
+              <a class="qn-nav-item qn-nav-current" onclick="qnSelectQ(3)"><span class="qn-nav-num">3</span><span class="qn-nav-text">Information Management</span><span class="qn-nav-status">●</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(4)"><span class="qn-nav-num">4</span><span class="qn-nav-text">Information Management</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(5)"><span class="qn-nav-num">5</span><span class="qn-nav-text">Information Management</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(6)"><span class="qn-nav-num">6</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(7)"><span class="qn-nav-num">7</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(8)"><span class="qn-nav-num">8</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(9)"><span class="qn-nav-num">9</span><span class="qn-nav-text">Cyber Crime and Security Incidents</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(10)"><span class="qn-nav-num">10</span><span class="qn-nav-text">Cyber Crime and Security Incidents</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(11)"><span class="qn-nav-num">11</span><span class="qn-nav-text">Cyber Crime and Security Incidents</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(12)"><span class="qn-nav-num">12</span><span class="qn-nav-text">Information Management</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(13)"><span class="qn-nav-num">13</span><span class="qn-nav-text">Information Management</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(14)"><span class="qn-nav-num">14</span><span class="qn-nav-text">Personnel Management</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(15)"><span class="qn-nav-num">15</span><span class="qn-nav-text">Access Control</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(16)"><span class="qn-nav-num">16</span><span class="qn-nav-text">Antimalware/Anti-Virus</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(17)"><span class="qn-nav-num">17</span><span class="qn-nav-text">Antimalware/Anti-Virus</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(18)"><span class="qn-nav-num">18</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(19)"><span class="qn-nav-num">19</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(20)"><span class="qn-nav-num">20</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(21)"><span class="qn-nav-num">21</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(22)"><span class="qn-nav-num">22</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(23)"><span class="qn-nav-num">23</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(24)"><span class="qn-nav-num">24</span><span class="qn-nav-text">Business Continuity/DR</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(25)"><span class="qn-nav-num">25</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(26)"><span class="qn-nav-num">26</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(27)"><span class="qn-nav-num">27</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(28)"><span class="qn-nav-num">28</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(29)"><span class="qn-nav-num">29</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(30)"><span class="qn-nav-num">30</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(31)"><span class="qn-nav-num">31</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(32)"><span class="qn-nav-num">32</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(33)"><span class="qn-nav-num">33</span><span class="qn-nav-text">Cloud Services</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(34)"><span class="qn-nav-num">34</span><span class="qn-nav-text">Computer Systems and Equipment</span></a>
+              <a class="qn-nav-item" onclick="qnSelectQ(35)"><span class="qn-nav-num">35</span><span class="qn-nav-text">Computer Systems and Equipment</span></a>
+            </div>
+
+            <div class="qn-nav-foot">
+              <button class="qn-btn-primary qn-btn-disabled">Submit (32 left)</button>
+            </div>
+          </aside>
+
+          <!-- Right: current question -->
+          <div class="qn-respond-main">
+            <div class="qn-q-header">
+              <div class="qn-q-num">Question 3 of 35</div>
+              <div class="qn-q-actions">
+                <button class="qn-q-action" title="Previous">←</button>
+                <button class="qn-q-action" title="Next">→</button>
+              </div>
+            </div>
+
+            <div class="qn-q-card">
+              <div class="qn-q-tag qn-q-tag-new">NEW STATEMENT</div>
+              <h3 class="qn-q-title">Information Management</h3>
+
+              <div class="qn-q-block">
+                <div class="qn-q-label">Best Practice Statement</div>
+                <p class="qn-q-text">Employees should follow the appropriate processes and procedures when reporting or responding to an information security incident.</p>
+              </div>
+
+              <div class="qn-q-block">
+                <div class="qn-q-label">Best Practice Explanation</div>
+                <p class="qn-q-text qn-q-text-muted">Having documented processes and templates to support activities when reporting a security incident allows an organisation to respond in a quick, effective, consistent and orderly manner.</p>
+              </div>
+
+              <div class="qn-q-divider"></div>
+
+              <div class="qn-q-label">Your response</div>
+              <div class="qn-q-options">
+                <label class="qn-q-option">
+                  <input type="radio" name="response" />
+                  <div class="qn-q-option-content">
+                    <div class="qn-q-option-title">Accept</div>
+                  </div>
+                </label>
+                <label class="qn-q-option">
+                  <input type="radio" name="response" />
+                  <div class="qn-q-option-content">
+                    <div class="qn-q-option-title">Reject</div>
+                  </div>
+                </label>
+                <label class="qn-q-option qn-q-option-active">
+                  <input type="radio" name="response" checked />
+                  <div class="qn-q-option-content">
+                    <div class="qn-q-option-title">Customise</div>
+                  </div>
+                </label>
+              </div>
+
+              <div class="qn-q-customise">
+                <label class="qn-q-customise-label">Your customised statement</label>
+                <textarea class="qn-q-customise-text" placeholder="Type your customised version here...">Employees must follow the Council's Information Security Incident Response Plan when reporting or responding to security incidents, contacting the Incident Response Team within 1 hour of detection.</textarea>
+              </div>
+            </div>
+
+            <div class="qn-q-nav">
+              <button class="qn-btn-secondary">← Previous</button>
+              <button class="qn-btn-primary">Save &amp; next →</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- ===== WHAT YOU NEED TO KNOW TAB ===== -->
+    <div class="tab-content" id="tab-wyntk">
+      <div class="wyntk-page">
+
+        <!-- Progress bar -->
+        <div class="wyntk-progress-bar"><div class="wpb-fill" style="width:50%"></div></div>
+
+        <!-- Header -->
+        <div class="wyntk-head">
+          <div>
+            <h2 class="wyntk-title">What You Need to Know</h2>
+            <p class="wyntk-sub">Essential orientation for all users &nbsp;·&nbsp; Est. 22 minutes reading time</p>
+          </div>
+          <div class="wyntk-status">
+            <div class="wyntk-pct">50<span>%</span></div>
+            <div class="wyntk-label">2 of 4 sections complete</div>
+          </div>
+        </div>
+
+        <!-- Jump to section -->
+        <div class="wyntk-toc">
+          <div class="toc-title">Jump to section</div>
+          <div class="toc-grid">
+            <a class="toc-item completed" href="#wyntk-s1">
+              <div class="toc-check">✓</div>
+              <div><div class="toc-name">1. Definition &amp; Scope of IT Security</div><div class="toc-meta">5 min &nbsp;·&nbsp; Completed 3 May</div></div>
+            </a>
+            <a class="toc-item completed" href="#wyntk-s2">
+              <div class="toc-check">✓</div>
+              <div><div class="toc-name">2. Why We Introduced the Policies</div><div class="toc-meta">4 min &nbsp;·&nbsp; Completed 3 May</div></div>
+            </a>
+            <a class="toc-item" href="#wyntk-s3">
+              <div class="toc-check" style="color:var(--accent);border-color:var(--accent)">3</div>
+              <div><div class="toc-name">3. How the Policies are Arranged</div><div class="toc-meta">7 min &nbsp;·&nbsp; Not started</div></div>
+            </a>
+            <a class="toc-item" href="#wyntk-s4">
+              <div class="toc-check" style="color:var(--accent);border-color:var(--accent)">4</div>
+              <div><div class="toc-name">4. Council's Obligations</div><div class="toc-meta">6 min &nbsp;·&nbsp; Not started</div></div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Section 1 — COMPLETE -->
+        <div class="wyntk-section" id="wyntk-s1">
+          <div class="wyntk-section-head">
+            <h3>1. Definition &amp; Scope of IT Security</h3>
+            <span style="font-size:12px;font-weight:600;color:var(--green);letter-spacing:0.04em">COMPLETE</span>
+          </div>
+          <div class="wyntk-text">
+            <p><strong>Information Technology (IT) Security</strong> is defined as the protection of Information and Communications Technology (ICT) assets from unauthorized access, use, disclosure, disruption, modification, or destruction. This includes the protection of information during storage, processing, and transmission.</p>
+            <p>The scope of IT Security within the Council encompasses:</p>
+            <ul>
+              <li>All information systems, networks, and devices owned, leased, or operated by the Council</li>
+              <li>All data and information created, stored, processed, or transmitted by Council systems</li>
+              <li>All personnel who access Council IT resources, including employees, contractors, and third parties</li>
+              <li>All physical locations where Council IT assets are stored or accessed</li>
+            </ul>
+            <div class="wyntk-callout">
+              <strong>Key Point:</strong> IT Security is not just about technology—it's about people, processes, and technology working together to protect the Council's information assets.
+            </div>
+            <p><strong>Why IT Security Matters</strong></p>
+            <p>Effective IT Security helps the Council:</p>
+            <ul>
+              <li>Maintain public trust by protecting citizen data</li>
+              <li>Ensure continuity of essential services</li>
+              <li>Comply with legal and regulatory requirements</li>
+              <li>Protect against financial loss and reputational damage</li>
+              <li>Support innovation while managing risk</li>
+            </ul>
+          </div>
+          <div class="wyntk-section-foot">
+            <span class="wyntk-read-time">Estimated reading time: 5 minutes</span>
+            <button class="wyntk-mark-btn completed-btn" disabled>✓ Marked as Complete</button>
+          </div>
+        </div>
+
+        <!-- Section 2 — COMPLETE -->
+        <div class="wyntk-section" id="wyntk-s2">
+          <div class="wyntk-section-head">
+            <h3>2. Why We Introduced the Policies</h3>
+            <span style="font-size:12px;font-weight:600;color:var(--green);letter-spacing:0.04em">COMPLETE</span>
+          </div>
+          <div class="wyntk-text">
+            <p>The Council's IT Security Policies were introduced in response to:</p>
+            <ol>
+              <li><strong>Increasing Cyber Threats:</strong> The threat landscape has evolved significantly, with more sophisticated attacks targeting public sector organisations.</li>
+              <li><strong>Regulatory Requirements:</strong> Compliance with data protection regulations (GDPR, UK Data Protection Act 2018) and sector-specific standards.</li>
+              <li><strong>Digital Transformation:</strong> As we digitise services, we must ensure security is built into every initiative.</li>
+              <li><strong>Remote Working:</strong> The shift to hybrid working models requires robust security measures beyond traditional network boundaries.</li>
+            </ol>
+          </div>
+          <div class="wyntk-section-foot">
+            <span class="wyntk-read-time">Estimated reading time: 4 minutes</span>
+            <button class="wyntk-mark-btn completed-btn" disabled>✓ Marked as Complete</button>
+          </div>
+        </div>
+
+        <!-- Section 3 — TO READ -->
+        <div class="wyntk-section" id="wyntk-s3">
+          <div class="wyntk-section-head">
+            <h3>3. How the Policies are Arranged</h3>
+            <span style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em">TO READ</span>
+          </div>
+          <div class="wyntk-text">
+            <p>The Council's IT Security Policies are organised into three main categories...</p>
+            <p style="color:var(--muted);font-style:italic">[Content continues...]</p>
+          </div>
+          <div class="wyntk-section-foot">
+            <span class="wyntk-read-time">Estimated reading time: 7 minutes</span>
+            <button class="wyntk-mark-btn" onclick="wyntkMarkComplete(this, 3)">Mark as Complete</button>
+          </div>
+        </div>
+
+        <!-- Section 4 — TO READ -->
+        <div class="wyntk-section" id="wyntk-s4">
+          <div class="wyntk-section-head">
+            <h3>4. Council's Obligations</h3>
+            <span style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em">TO READ</span>
+          </div>
+          <div class="wyntk-text">
+            <p>As a public sector organisation, the Council has specific obligations...</p>
+            <p style="color:var(--muted);font-style:italic">[Content continues...]</p>
+          </div>
+          <div class="wyntk-section-foot">
+            <span class="wyntk-read-time">Estimated reading time: 6 minutes</span>
+            <button class="wyntk-mark-btn" onclick="wyntkMarkComplete(this, 4)">Mark as Complete</button>
+          </div>
+        </div>
+
+        <!-- Completion box -->
+        <div class="wyntk-complete-box">
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--amber)">Not all sections complete</div>
+            <div style="font-size:13px;color:var(--ink2);margin-top:4px">Complete all 4 sections to mark this orientation as finished</div>
+          </div>
+          <button class="wyntk-complete-all" id="wyntk-complete-all-btn" disabled onclick="alert('All sections complete!')">Complete All Sections</button>
+        </div>
+
+        <!-- Tracking note -->
+        <div class="wyntk-note">
+          <strong>How reading is tracked:</strong>
+          <ul>
+            <li>Section completion is marked manually using the "Mark as Complete" button</li>
+            <li>Scroll depth is tracked automatically (sections are considered "viewed" when scrolled past 80%)</li>
+            <li>Time spent on page is logged for reporting purposes</li>
+            <li>Your progress is saved automatically and syncs across devices</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== AWARENESS VIDEOS TAB (Netflix-style grid) ===== -->
+    <div class="tab-content" id="tab-awareness-videos">
+      <div class="av-page">
+        <div class="mt-head">
+          <div class="eyebrow">Security Awareness · Video library</div>
+          <h2 class="mt-title">Security Awareness Videos</h2>
+          <p class="mt-sub">Short videos covering everyday security topics. Watch on demand — your progress is tracked.</p>
+        </div>
+
+        <!-- Continue watching -->
+        <div class="av-row">
+          <div class="av-row-head">
+            <h3 class="av-row-title">Continue watching</h3>
+            <span class="av-row-meta">2 in progress</span>
+          </div>
+          <div class="av-grid">
+            <div class="av-card av-card-progress">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#1F3A5F,#1E7A4F)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">4:32</div>
+                <div class="av-progress"><span style="width:68%"></span></div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Generative AI</div>
+                <div class="av-meta">68% watched · 1:27 left</div>
+              </div>
+            </div>
+            <div class="av-card av-card-progress">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#7c2d12,#B45309)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">3:45</div>
+                <div class="av-progress"><span style="width:34%"></span></div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Passwords and Authentication</div>
+                <div class="av-meta">34% watched · 2:28 left</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- All videos -->
+        <div class="av-row">
+          <div class="av-row-head">
+            <h3 class="av-row-title">All videos</h3>
+            <span class="av-row-meta">7 videos · 32 minutes total</span>
+          </div>
+          <div class="av-grid">
+            <div class="av-card av-card-done">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#0e3a5b,#1F3A5F)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">5:12</div>
+                <div class="av-watched-tag">✓ Watched</div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Business Email Compromise</div>
+                <div class="av-meta">Watched 2 May</div>
+              </div>
+            </div>
+            <div class="av-card av-card-progress">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#1F3A5F,#1E7A4F)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">4:32</div>
+                <div class="av-progress"><span style="width:68%"></span></div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Generative AI</div>
+                <div class="av-meta">In progress</div>
+              </div>
+            </div>
+            <div class="av-card av-card-progress">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#7c2d12,#B45309)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">3:45</div>
+                <div class="av-progress"><span style="width:34%"></span></div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Passwords and Authentication</div>
+                <div class="av-meta">In progress</div>
+              </div>
+            </div>
+            <div class="av-card">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#581c87,#7e22ce)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">5:08</div>
+                <div class="av-new-tag">NEW</div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Phishing</div>
+                <div class="av-meta">Not watched</div>
+              </div>
+            </div>
+            <div class="av-card">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#831843,#be185d)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">4:21</div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Social Media</div>
+                <div class="av-meta">Not watched</div>
+              </div>
+            </div>
+            <div class="av-card">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#155e75,#0891b2)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">3:54</div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Vishing and Smishing</div>
+                <div class="av-meta">Not watched</div>
+              </div>
+            </div>
+            <div class="av-card">
+              <div class="av-thumb" style="background:linear-gradient(135deg,#14532d,#16a34a)">
+                <div class="av-play">▶</div>
+                <div class="av-duration">5:18</div>
+              </div>
+              <div class="av-info">
+                <div class="av-title">Wifi Access Out and About</div>
+                <div class="av-meta">Not watched</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div>© 2004–2026 Protocol Policy Systems Ltd · Not for Public Distribution</div>
+  <div><a href="#">Accessibility</a><a href="#">System Version</a><a href="#">Glossary</a><a href="#">Demo Screenshots</a><a href="#">Feedback</a></div>
+</footer>
+
+<script>
+  // Role access matrix — what each role can see
+  const ROLE_ACCESS = {
+    user:      { policies: ['user'], canSeeTenantSwitcher: false, label: 'Standard User' },
+    technical: { policies: ['user', 'technical'], canSeeTenantSwitcher: false, label: 'Technical' },
+    manager:   { policies: ['user', 'manager'], canSeeTenantSwitcher: true, label: 'Manager' },
+    techmgr:   { policies: ['user', 'manager', 'technical'], canSeeTenantSwitcher: true, label: 'Technical Manager' }
+  };
+
+  function applyRoleAccess(role) {
+    const access = ROLE_ACCESS[role] || ROLE_ACCESS.user;
+    // Filter sidebar policy items
+    document.querySelectorAll('.sb-link[data-policy-type]').forEach(link => {
+      const type = link.dataset.policyType;
+      link.style.display = access.policies.includes(type) ? '' : 'none';
+    });
+    // Show/hide tenant switcher in topbar based on role
+    document.querySelectorAll('[data-role-required]').forEach(el => {
+      const allowed = el.dataset.roleRequired.split(',');
+      el.style.display = allowed.includes(role) ? '' : 'none';
+    });
+    // Update user role label in account button
+    const roleLabel = document.getElementById('user-role-label');
+    if (roleLabel) roleLabel.textContent = access.label;
+  }
+
+  // Dropdown toggle
+  function toggleDropdown(id) {
+    const dropdown = document.getElementById(id);
+    if (!dropdown) return;
+    // Close other dropdowns
+    document.querySelectorAll('.dropdown.open').forEach(d => {
+      if (d.id !== id) d.classList.remove('open');
+    });
+    dropdown.classList.toggle('open');
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.account-menu')) {
+      document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+    }
+  });
+
+  // Sidebar navigation - single source of truth
+  document.querySelectorAll('.sb-link[data-tab]').forEach(t=>{
+    t.addEventListener('click',(e)=>{
+      e.preventDefault();
+      const tab=t.dataset.tab;
+      const target=document.getElementById('tab-'+tab);
+      if(!target)return;
+      document.querySelectorAll('.sb-link').forEach(x=>x.classList.remove('sb-active'));
+      document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+      t.classList.add('sb-active');
+      target.classList.add('active');
+      document.querySelector('.content').scrollTop=0;
+    });
+  });
+
+  // Account dropdown items that navigate to a tab (e.g., admin features)
+  document.querySelectorAll('.dd-item[data-tab]').forEach(item=>{
+    item.addEventListener('click',(e)=>{
+      e.preventDefault();
+      const tab=item.dataset.tab;
+      const target=document.getElementById('tab-'+tab);
+      if(!target)return;
+      document.querySelectorAll('.sb-link').forEach(x=>x.classList.remove('sb-active'));
+      document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+      target.classList.add('active');
+      document.querySelector('.content').scrollTop=0;
+      document.querySelectorAll('.dropdown.open').forEach(d=>d.classList.remove('open'));
+    });
+  });
+
+  // Dashboard role sub-tabs (User/Tech/Manager/TechMgr views)
+  document.querySelectorAll('.dash-role-tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.dash-role-tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.dash-view').forEach(v=>v.classList.remove('active'));
+      t.classList.add('active');
+      const role = t.dataset.drole;
+      const view = document.getElementById('dv-'+role);
+      if(view) view.classList.add('active');
+      applyRoleAccess(role);
+    });
+  });
+
+  // What You Need to Know — mark section complete
+  function wyntkMarkComplete(btn, sectionNum) {
+    // Update the button
+    btn.textContent = '✓ Marked as Complete';
+    btn.classList.add('completed-btn');
+    btn.disabled = true;
+    // Update the section status label
+    const section = btn.closest('.wyntk-section');
+    const statusLabel = section.querySelector('.wyntk-section-head span');
+    statusLabel.textContent = 'COMPLETE';
+    statusLabel.style.color = 'var(--green)';
+    // Update the TOC item
+    const tocItems = document.querySelectorAll('#tab-wyntk .toc-item');
+    const tocItem = tocItems[sectionNum - 1];
+    if (tocItem) {
+      tocItem.classList.add('completed');
+      const check = tocItem.querySelector('.toc-check');
+      check.textContent = '✓';
+      check.style.color = '';
+      check.style.borderColor = '';
+      const meta = tocItem.querySelector('.toc-meta');
+      const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      meta.textContent = meta.textContent.split('·')[0].trim() + ' · Completed ' + today;
+    }
+    // Count completed sections and update header
+    const total = document.querySelectorAll('#tab-wyntk .wyntk-section').length;
+    const done = document.querySelectorAll('#tab-wyntk .wyntk-mark-btn.completed-btn').length;
+    const pct = Math.round((done / total) * 100);
+    document.querySelector('#tab-wyntk .wpb-fill').style.width = pct + '%';
+    document.querySelector('#tab-wyntk .wyntk-pct').innerHTML = pct + '<span>%</span>';
+    document.querySelector('#tab-wyntk .wyntk-label').textContent = done + ' of ' + total + ' sections complete';
+    // Unlock Complete All Sections if all done
+    if (done === total) {
+      const allBtn = document.getElementById('wyntk-complete-all-btn');
+      allBtn.disabled = false;
+      document.querySelector('#tab-wyntk .wyntk-complete-box').style.background = 'var(--green-tint)';
+      document.querySelector('#tab-wyntk .wyntk-complete-box').style.borderColor = 'var(--green)';
+      document.querySelector('#tab-wyntk .wyntk-complete-box div div:first-child').textContent = 'All sections complete!';
+      document.querySelector('#tab-wyntk .wyntk-complete-box div div:first-child').style.color = 'var(--green)';
+    }
+  }
+
+  // Sidebar collapsible groups
+  function toggleSb(el){
+    const a=el.querySelector('.sb-arrow'),c=el.nextElementSibling;
+    if(c&&c.classList.contains('sb-children')){a.classList.toggle('open');c.classList.toggle('open');}
+  }
+
+  // Questionnaire flow navigation (3-step: list → details → respond)
+  function qnGoTo(view, id) {
+    document.querySelectorAll('.qn-view').forEach(v => v.classList.remove('qn-view-active'));
+    const target = document.getElementById('qn-' + view);
+    if (target) target.classList.add('qn-view-active');
+    document.querySelector('.content').scrollTop = 0;
+  }
+  function qnSelectQ(num) {
+    document.querySelectorAll('.qn-nav-item').forEach(i => i.classList.remove('qn-nav-current'));
+    event.currentTarget.classList.add('qn-nav-current');
+    const numLabel = document.querySelector('.qn-q-num');
+    if (numLabel) numLabel.textContent = 'Question ' + num + ' of 35 · User section';
+  }
+
+  // Keyboard shortcuts for question navigation
+  document.addEventListener('keydown', (e) => {
+    const respondView = document.getElementById('qn-respond');
+    if (!respondView || !respondView.classList.contains('qn-view-active')) return;
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') document.querySelector('.qn-q-action[title="Next"]')?.click();
+    if (e.key === 'ArrowLeft') document.querySelector('.qn-q-action[title="Previous"]')?.click();
+  });
+
+  // Filter chips on My Tasks
+  document.querySelectorAll('.mt-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.mt-chip').forEach(c => c.classList.remove('mt-chip-active'));
+      chip.classList.add('mt-chip-active');
+    });
+  });
+
+
+  // Dark mode toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    const label = document.getElementById('theme-toggle-label');
+    if (label) {
+      label.textContent = newTheme === 'dark' ? 'Dark' : 'Light';
+    }
+  }
+  
+  // Load saved theme on page load
+  (function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    const label = document.getElementById('theme-toggle-label');
+    if (label) {
+      label.textContent = savedTheme === 'dark' ? 'Dark' : 'Light';
+    }
+  })();
+  
+  // Initialize with User role view
+  applyRoleAccess('user');
+</script>
+</body>
+</html>
